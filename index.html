@@ -6,18 +6,38 @@
 <title>일일 업무 현황일지</title>
 <style>
 :root{
-  --bg:#f4f6fa;--card:#fff;--tx:#1c2430;--mu:#667085;--bd:#e4e8ef;--soft:#f0f2f6;--brand:#f37321;--sh:0 1px 3px rgba(16,24,40,.08);
+  /* 종이 질감 팔레트 (라이트: 따뜻한 아이보리 종이 + 오프화이트 종이 카드) */
+  --bg:#f4efe6;--card:#fcfaf5;--input:#fffdf8;--tx:#2b2521;--mu:#6f6656;--bd:#e5ddd0;--bd2:#d8cdbb;--soft:#f1ebe0;--brand:#f37321;--err:#e5484d;
+  --sh:0 1px 2px rgba(93,68,35,.05),0 6px 18px rgba(93,68,35,.07);
+  --edge:inset 0 1px 0 rgba(255,255,255,.7);
+  /* 종이 결: 미세 노이즈(그레인) + 가로 섬유 결 + 은은한 빛 번짐 */
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.16'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  --fiber:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.008 0.85' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23f)'/%3E%3C/svg%3E");
+  --glow:radial-gradient(1100px 520px at 50% -10%,rgba(255,255,255,.8),rgba(255,255,255,0) 72%);
 }
 @media (prefers-color-scheme:dark){
-  :root{--bg:#12161c;--card:#1b212b;--tx:#e8ecf2;--mu:#98a2b3;--bd:#2c3441;--soft:#252c38;--sh:none}
+  /* 다크: 따뜻한 숯/크라프트 종이 */
+  :root{--bg:#171513;--card:#211e1a;--input:#26221d;--tx:#ece6dc;--mu:#a49b8c;--bd:#35302a;--bd2:#4a4239;--soft:#2a2521;--err:#ff7b7b;
+    --sh:0 1px 2px rgba(0,0,0,.5),0 8px 22px rgba(0,0,0,.38);
+    --edge:inset 0 1px 0 rgba(255,255,255,.05);
+    --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='0' intercept='0'/%3E%3CfeFuncG type='linear' slope='0' intercept='0'/%3E%3CfeFuncB type='linear' slope='0' intercept='0'/%3E%3CfeFuncA type='linear' slope='0.3'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+    --fiber:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.008 0.85' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='0' intercept='.62'/%3E%3CfeFuncG type='linear' slope='0' intercept='.56'/%3E%3CfeFuncB type='linear' slope='0' intercept='.47'/%3E%3CfeFuncA type='linear' slope='0.1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23f)'/%3E%3C/svg%3E");
+    --glow:radial-gradient(1100px 520px at 50% -10%,rgba(255,214,170,.07),rgba(255,214,170,0) 72%);}
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+body{margin:0;color:var(--tx);font:15px/1.5 -apple-system,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  background-color:var(--bg);
+  background-image:var(--grain),var(--fiber),var(--glow);
+  background-repeat:repeat,repeat,no-repeat;
+  background-size:200px 200px,420px 420px,100% 100%;
+  background-position:0 0,0 0,50% 0}
 .wrap{max-width:980px;margin:0 auto;padding:16px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
-.hero{background:linear-gradient(135deg,#f37321,#c84b0c);color:#fff;border-radius:22px;padding:22px;position:relative;overflow:hidden}
+.hero{background:linear-gradient(135deg,#f37321,#c84b0c);color:#fff;border-radius:22px;padding:22px;position:relative;overflow:hidden;box-shadow:0 8px 22px rgba(200,75,12,.22)}
+.hero:before{content:"";position:absolute;inset:0;background-image:var(--grain);background-size:200px 200px;opacity:.6;mix-blend-mode:soft-light;pointer-events:none}
+.hero>*{position:relative;z-index:1}
 .hero:after{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border:16px solid rgba(255,255,255,.13);border-radius:50%;pointer-events:none}
 .hero h1{margin:0 0 4px;font-size:22px}
 .hero .dt{font-size:14px;opacity:.95}
@@ -39,7 +59,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .sp{flex:1}
 .btn{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:6px 12px;font-size:13px;font-weight:600}
 .btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
-.panel{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;box-shadow:var(--sh);margin-bottom:14px}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;box-shadow:var(--sh),var(--edge);margin-bottom:14px}
 .cal-h{display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 .cal-h h2{margin:0;font-size:16px;flex:1;min-width:110px}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
@@ -58,11 +78,12 @@ form.add{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 form.add>*{min-width:0}
 .f-title{grid-column:span 6}.f-cat,.f-st{grid-column:span 3}.f-t{grid-column:span 3}.f-memo{grid-column:span 6}.f-btn{grid-column:span 6;display:flex;gap:8px}
 @media(min-width:700px){.f-title{grid-column:span 3}.f-cat{grid-column:span 1}.f-st{grid-column:span 2}.f-t{grid-column:span 3}}
-input,select,textarea{width:100%;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}
-input:invalid{border-color:#e5484d}
+input,select,textarea{width:100%;background:var(--input);border:1px solid var(--bd2);border-radius:10px;padding:8px 10px;box-shadow:inset 0 1px 2px rgba(93,68,35,.05)}
+/* 빈 입력창이 첫 화면부터 오류처럼 보이지 않도록: 사용자 조작/제출 시도 후에만 빨간 테두리 */
+input:user-invalid,form.add.was-validated input:invalid{border-color:var(--err)}
 textarea{resize:vertical;min-height:60px}
 label.s{font-size:12px;color:var(--mu);display:block;margin-bottom:2px}
-.item{border:1px solid var(--bd);border-left:5px solid var(--c);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--card)}
+.item{border:1px solid var(--bd);border-left:5px solid var(--c);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--card);box-shadow:0 1px 2px rgba(93,68,35,.05)}
 .item.done .tt{text-decoration:line-through;opacity:.6}
 .top{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
 .tt{font-weight:700;flex:1;min-width:150px;overflow-wrap:anywhere}
@@ -79,7 +100,7 @@ label.s{font-size:12px;color:var(--mu);display:block;margin-bottom:2px}
 .jr input{flex:1;min-width:0}
 .jr .btn{flex-shrink:0;white-space:nowrap}
 .hint{font-size:12px;color:var(--mu);margin-top:6px}
-dialog{border:1px solid var(--bd);border-radius:16px;background:var(--card);color:var(--tx);max-width:420px;width:calc(100% - 32px);padding:18px}
+dialog{border:1px solid var(--bd);border-radius:16px;background:var(--card);color:var(--tx);max-width:420px;width:calc(100% - 32px);padding:18px;box-shadow:var(--sh)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog p{margin:0 0 14px;white-space:pre-line}
 dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
@@ -440,7 +461,7 @@ function updateJHint(msg){
 function render(){renderCal();renderList()}
 
 /* ============ 이벤트 ============ */
-function cancelEdit(){editId=null;$("form").reset();$("fSubmit").textContent="추가";$("fCancel").hidden=true;checkTimes()}
+function cancelEdit(){editId=null;$("form").reset();$("form").classList.remove("was-validated");$("fSubmit").textContent="추가";$("fCancel").hidden=true;checkTimes()}
 function checkTimes(){
   var s=$("fS").value,e=$("fE").value,bad=!!(s&&e&&e<s);
   $("fE").setCustomValidity(bad?"종료 시간은 시작 시간보다 늦어야 합니다.":"");
@@ -469,6 +490,7 @@ $("fCancel").onclick=cancelEdit;
 
 $("form").addEventListener("submit",function(e){
   e.preventDefault();checkTimes();
+  $("form").classList.add("was-validated");   /* 제출 시도 후에만 오류 테두리 표시 */
   if(!$("form").reportValidity())return;
   var title=$("fTitle").value.trim();if(!title)return;
   var o={title:title,cat:$("fCat").value,status:$("fSt").value,start:$("fS").value,end:$("fE").value,memo:$("fMemo").value.trim()};
