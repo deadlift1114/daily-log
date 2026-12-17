@@ -6,32 +6,63 @@
 <title>일일 업무 현황일지</title>
 <style>
 :root{
-  /* 종이 질감 팔레트 (라이트: 따뜻한 아이보리 종이 + 오프화이트 종이 카드) */
-  --bg:#f4efe6;--card:#fcfaf5;--input:#fffdf8;--tx:#2b2521;--mu:#6f6656;--bd:#e5ddd0;--bd2:#d8cdbb;--soft:#f1ebe0;--brand:#f37321;--err:#e5484d;
-  --sh:0 1px 2px rgba(93,68,35,.05),0 6px 18px rgba(93,68,35,.07);
-  --edge:inset 0 1px 0 rgba(255,255,255,.7);
-  /* 종이 결: 미세 노이즈(그레인) + 가로 섬유 결 + 은은한 빛 번짐 */
+  /* 빈티지 팔레트 (라이트: 어두운 책상 위 노후 마닐라/파치먼트 종이 한 장) */
+  --desk:#1e1b18;
+  --bg:#e6dac2;--paper:#e6dac2;--paperEdge:#d3c2a3;
+  --card:rgba(250,244,232,.86);--cardFlat:#f7f1e2;--input:#fdf8ec;
+  --tx:#231d16;--mu:#6b5c46;--bd:#c2b093;--bd2:#b3a081;--soft:rgba(241,232,212,.72);--brand:#f37321;--err:#e5484d;
+  --sh:0 1px 2px rgba(93,68,35,.07),0 6px 18px rgba(93,68,35,.09);
+  --edge:inset 0 1px 0 rgba(255,255,255,.55);
+  /* 종이 결: 미세 그레인 + 노후 얼룩 + 접힌 자국 */
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.16'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
-  --fiber:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.008 0.85' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23f)'/%3E%3C/svg%3E");
-  --glow:radial-gradient(1100px 520px at 50% -10%,rgba(255,255,255,.8),rgba(255,255,255,0) 72%);
+  --aging:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.005 0.009' numOctaves='4' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='0' intercept='.46'/%3E%3CfeFuncG type='linear' slope='0' intercept='.36'/%3E%3CfeFuncB type='linear' slope='0' intercept='.21'/%3E%3CfeFuncA type='linear' slope='.3' intercept='-.1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='640' height='640' filter='url(%23a)'/%3E%3C/svg%3E");
+  --crease:linear-gradient(97deg,rgba(255,255,255,0) 44%,rgba(255,255,255,.12) 48.4%,rgba(122,97,62,.055) 49.4%,rgba(255,255,255,.03) 51%,rgba(255,255,255,0) 55%),linear-gradient(178deg,rgba(255,255,255,0) 63%,rgba(255,255,255,.07) 74%,rgba(122,97,62,.04) 75.4%,rgba(255,255,255,0) 82%);
+  /* 가로 괘선(노트 줄) — 순수 시각 요소, 텍스트·도장 없음 */
+  --ruled:repeating-linear-gradient(to bottom,rgba(128,102,68,0) 0,rgba(128,102,68,0) 31px,rgba(128,102,68,.14) 31px,rgba(128,102,68,.14) 32px);
+  /* 종이 바탕: 중앙 밝고 가장자리로 갈수록 어두워지는 비네트 */
+  --paperGrad:radial-gradient(88% 70% at 50% 32%,#f0e6d0 0%,#e6dac2 46%,#dfd1b3 80%,#d3c2a3 100%);
+  /* 책상: 어두운 목재/가죽 질감 + 은은한 조명 */
+  --deskTex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.003 0.11' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='0' intercept='0'/%3E%3CfeFuncG type='linear' slope='0' intercept='0'/%3E%3CfeFuncB type='linear' slope='0' intercept='0'/%3E%3CfeFuncA type='linear' slope='0.2' intercept='-.07'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='700' height='700' filter='url(%23d)'/%3E%3C/svg%3E");
+  --deskNoise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='dn'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.045'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23dn)'/%3E%3C/svg%3E");
+  --deskSheen:radial-gradient(1100px 560px at 50% -8%,rgba(255,214,168,.075),rgba(255,214,168,0) 70%),radial-gradient(160% 120% at 50% 50%,rgba(0,0,0,0) 40%,rgba(0,0,0,.45) 100%);
 }
 @media (prefers-color-scheme:dark){
-  /* 다크: 따뜻한 숯/크라프트 종이 */
-  :root{--bg:#171513;--card:#211e1a;--input:#26221d;--tx:#ece6dc;--mu:#a49b8c;--bd:#35302a;--bd2:#4a4239;--soft:#2a2521;--err:#ff7b7b;
+  /* 다크: 같은 어두운 책상 + 짙은 숯빛 종이 */
+  :root{--desk:#0c0b0a;--bg:#322c25;--paper:#322c25;--paperEdge:#241f1b;
+    --card:rgba(52,46,39,.84);--cardFlat:#37302a;--input:#3d352d;--tx:#eee8de;--mu:#a89d8c;--bd:#463f35;--bd2:#5b5142;--soft:rgba(52,46,39,.72);--err:#ff7b7b;
     --sh:0 1px 2px rgba(0,0,0,.5),0 8px 22px rgba(0,0,0,.38);
     --edge:inset 0 1px 0 rgba(255,255,255,.05);
     --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='0' intercept='0'/%3E%3CfeFuncG type='linear' slope='0' intercept='0'/%3E%3CfeFuncB type='linear' slope='0' intercept='0'/%3E%3CfeFuncA type='linear' slope='0.3'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
-    --fiber:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.008 0.85' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='0' intercept='.62'/%3E%3CfeFuncG type='linear' slope='0' intercept='.56'/%3E%3CfeFuncB type='linear' slope='0' intercept='.47'/%3E%3CfeFuncA type='linear' slope='0.1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23f)'/%3E%3C/svg%3E");
-    --glow:radial-gradient(1100px 520px at 50% -10%,rgba(255,214,170,.07),rgba(255,214,170,0) 72%);}
+    --aging:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.005 0.009' numOctaves='4' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='0' intercept='.78'/%3E%3CfeFuncG type='linear' slope='0' intercept='.7'/%3E%3CfeFuncB type='linear' slope='0' intercept='.58'/%3E%3CfeFuncA type='linear' slope='.14' intercept='-.06'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='640' height='640' filter='url(%23a)'/%3E%3C/svg%3E");
+    --crease:linear-gradient(97deg,rgba(255,255,255,0) 43%,rgba(255,240,214,.05) 48.4%,rgba(0,0,0,.16) 49.4%,rgba(255,255,255,.02) 51%,rgba(255,255,255,0) 56%),linear-gradient(178deg,rgba(255,255,255,0) 62%,rgba(255,240,214,.04) 74%,rgba(0,0,0,.12) 75.4%,rgba(255,255,255,0) 82%);
+    --ruled:repeating-linear-gradient(to bottom,rgba(226,203,166,0) 0,rgba(226,203,166,0) 31px,rgba(226,203,166,.1) 31px,rgba(226,203,166,.1) 32px);
+    --paperGrad:radial-gradient(126% 96% at 50% 34%,#38312a 0%,#322c25 46%,#2a2520 80%,#241f1b 100%);
+    --deskTex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0025 0.09' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='0' intercept='0'/%3E%3CfeFuncG type='linear' slope='0' intercept='0'/%3E%3CfeFuncB type='linear' slope='0' intercept='0'/%3E%3CfeFuncA type='linear' slope='0.2' intercept='-.07'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='700' height='700' filter='url(%23d)'/%3E%3C/svg%3E");
+    --deskNoise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='dn'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='0' intercept='0'/%3E%3CfeFuncG type='linear' slope='0' intercept='0'/%3E%3CfeFuncB type='linear' slope='0' intercept='0'/%3E%3CfeFuncA type='linear' slope='0.07'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23dn)'/%3E%3C/svg%3E");
+    --deskSheen:radial-gradient(1100px 560px at 50% -8%,rgba(255,214,168,.05),rgba(255,214,168,0) 70%),radial-gradient(160% 120% at 50% 50%,rgba(0,0,0,0) 40%,rgba(0,0,0,.5) 100%);}
 }
 *{box-sizing:border-box}
+html{background-color:var(--desk)}
 body{margin:0;color:var(--tx);font:15px/1.5 -apple-system,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
-  background-color:var(--bg);
-  background-image:var(--grain),var(--fiber),var(--glow);
+  background-color:var(--desk);
+  background-image:var(--deskNoise),var(--deskTex),var(--deskSheen);
   background-repeat:repeat,repeat,no-repeat;
-  background-size:200px 200px,420px 420px,100% 100%;
+  background-size:180px 180px,700px 700px,100% 100%;
   background-position:0 0,0 0,50% 0}
-.wrap{max-width:980px;margin:0 auto;padding:16px}
+/* 책상 위에 놓인 종이 한 장 */
+.wrap{max-width:1000px;margin:34px auto;padding:26px 30px 30px;position:relative;
+  min-height:calc(100vh - 68px);border-radius:5px;
+  background-color:var(--paper);
+  background-image:var(--grain),var(--aging),var(--crease),var(--ruled),var(--paperGrad);
+  background-repeat:repeat,repeat,no-repeat,repeat,no-repeat;
+  background-size:200px 200px,640px 640px,100% 100%,auto,100% 100%;
+  background-position:0 0,0 0,0 0,0 -8px,50% 0;
+  box-shadow:0 16px 48px rgba(0,0,0,.5),0 3px 10px rgba(0,0,0,.35),inset 0 0 0 1px rgba(120,95,60,.16),inset 0 0 90px rgba(150,120,78,.14)}
+@media (prefers-color-scheme:dark){.wrap{box-shadow:0 16px 48px rgba(0,0,0,.65),0 3px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,235,200,.09),inset 0 0 0 1px rgba(255,235,200,.06),inset 0 0 90px rgba(0,0,0,.4)}}
+@media (max-width:640px){.wrap{max-width:none;margin:0;border-radius:0;min-height:100vh;padding:14px 14px 24px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}}
+.card,.cal,.item,.jr{background-color:var(--card)}
+.card,.cal{border:1px solid var(--bd)}
+.jr{background-color:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
@@ -100,7 +131,7 @@ label.s{font-size:12px;color:var(--mu);display:block;margin-bottom:2px}
 .jr input{flex:1;min-width:0}
 .jr .btn{flex-shrink:0;white-space:nowrap}
 .hint{font-size:12px;color:var(--mu);margin-top:6px}
-dialog{border:1px solid var(--bd);border-radius:16px;background:var(--card);color:var(--tx);max-width:420px;width:calc(100% - 32px);padding:18px;box-shadow:var(--sh)}
+dialog{border:1px solid var(--bd);border-radius:16px;background:var(--cardFlat);color:var(--tx);max-width:420px;width:calc(100% - 32px);padding:18px;box-shadow:var(--sh)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog p{margin:0 0 14px;white-space:pre-line}
 dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
@@ -119,7 +150,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 
   <div class="bar" id="tabs"></div>
 
-  <section class="panel">
+  <section class="panel card cal">
     <div class="cal-h">
       <button class="btn" id="prev" aria-label="이전">‹</button>
       <h2 id="calTitle"></h2>
@@ -130,7 +161,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
     <div class="grid" id="calGrid"></div>
   </section>
 
-  <section class="panel">
+  <section class="panel card">
     <h3 id="planTitle">일일 계획</h3>
     <form class="add" id="form" autocomplete="off">
       <div class="f-title"><label class="s" for="fTitle">제목</label><input id="fTitle" required maxlength="120" placeholder="할 일 제목"></div>
@@ -145,7 +176,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 
   <section id="list"></section>
 
-  <section class="panel">
+  <section class="panel card">
     <h3>✍️ 오늘의 한줄 일지</h3>
     <div class="jr"><input id="journal" maxlength="300" placeholder="회고 · 특이사항을 한 줄로 (Enter로 저장)"><button class="btn pri" id="jSave">저장</button></div>
     <div class="hint" id="jHint"></div>
