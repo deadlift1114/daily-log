@@ -150,6 +150,14 @@ dialog .row+.row{margin-top:8px}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog p{margin:0 0 14px;white-space:pre-line}
 dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+/* 직장 업무 파트 필터 칩 / 배지 */
+.partbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:-6px 0 12px}
+.partbar[hidden]{display:none}
+.pchip{border:1px solid var(--bd);background:var(--card);border-radius:999px;padding:3px 11px;font-size:12px;font-weight:600;color:var(--mu)}
+.pchip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.badge.pt{background:transparent;color:var(--c);border:1px solid var(--c);padding:1px 8px}
+.f-part{grid-column:span 6}
+@media(min-width:700px){.f-part{grid-column:span 3}}
 </style>
 <style id="catStyle"></style>
 </head>
@@ -169,6 +177,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
   </div>
 
   <div class="bar" id="tabs"></div>
+  <div class="partbar" id="partBar" hidden></div>
 
   <section class="panel card cal">
     <div class="cal-h">
@@ -186,6 +195,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
     <form class="add" id="form" autocomplete="off">
       <div class="f-title"><label class="s" for="fTitle">제목</label><input id="fTitle" required maxlength="120" placeholder="할 일 제목"></div>
       <div class="f-cat"><label class="s" for="fCat">카테고리</label><select id="fCat"></select></div>
+      <div class="f-part" id="fPartWrap"><label class="s" for="fPart">파트 (직장 업무)</label><select id="fPart"></select></div>
       <div class="f-st"><label class="s" for="fSt">상태</label><select id="fSt"></select></div>
       <div class="f-t"><label class="s" for="fS">시작 (선택)</label><input type="time" id="fS"></div>
       <div class="f-t"><label class="s" for="fE">종료 (선택)</label><input type="time" id="fE"></div>
@@ -257,6 +267,8 @@ var CATEGORIES=[
   {key:"dev", label:"개인 개발",color:"#15803d",colorDark:"#3fbf6a"}
   /* 예: {key:"water",label:"정수장",color:"#0e7490",colorDark:"#22d3ee"} */
 ];
+/* 직장 업무 파트: 새 필드 없이 항목의 tags 배열 첫 번째 값으로 저장 (Code.gs 호환) */
+var WORK_PARTS=["전기","배관","영선","부르즈 한화"];
 var STATUSES=[
   {key:"todo", label:"예정"},
   {key:"doing",label:"진행중",active:true,summary:true},
@@ -563,7 +575,17 @@ function persist(){
 function alive(){return state.items.filter(function(x){return !x.deletedAt})}
 function byId(id){return state.items.filter(function(x){return x.id===id})[0]}
 function itemsOn(d){return alive().filter(function(x){return x.date===d}).sort(function(a,b){return (a.start||"99:99").localeCompare(b.start||"99:99")})}
-function vis(x){return filter==="all"||x.cat===filter}
+var partFilter="all";   /* 직장 업무 파트 필터 (전체 또는 직장 업무 탭에서만 적용) */
+function partOf(x){
+  if(!x||x.cat!=="work"||!x.tags||!x.tags.length)return "";
+  return WORK_PARTS.indexOf(x.tags[0])>=0?x.tags[0]:"";
+}
+function partFilterOn(){return filter==="all"||filter==="work"}
+function vis(x){
+  if(!(filter==="all"||x.cat===filter))return false;
+  if(partFilterOn()&&partFilter!=="all"&&partOf(x)!==partFilter)return false;
+  return true;
+}
 function newItem(o){
   var now=isoNow();
   return Object.assign({id:uid(),createdAt:now,updatedAt:now,deletedAt:null,links:[],source:CONFIG.source,tags:[],carriedFrom:null,carriedTo:null},o);
@@ -593,6 +615,7 @@ function buildStatic(){
   $("tabs").innerHTML='<button class="tab on" data-c="all">전체</button>'
     +CATEGORIES.map(function(c){return '<button class="tab" data-c="'+esc(c.key)+'">'+esc(c.label)+'</button>'}).join("");
   $("fCat").innerHTML=CATEGORIES.map(function(c){return '<option value="'+esc(c.key)+'">'+esc(c.label)+'</option>'}).join("");
+  $("fPart").innerHTML='<option value="">파트 선택(선택)</option>'+WORK_PARTS.map(function(p){return '<option value="'+esc(p)+'">'+esc(p)+'</option>'}).join("");
   $("fSt").innerHTML=STATUSES.map(function(s){return '<option value="'+esc(s.key)+'">'+esc(s.label)+'</option>'}).join("");
   var n=1+STATUSES.filter(function(s){return s.summary}).length;
   $("sum").style.gridTemplateColumns="repeat("+n+",1fr)";
@@ -654,7 +677,7 @@ function renderList(){
     if(copy)tags+=' <span class="tm">→ '+esc(shortDate(copy.date))+'로 이월됨</span>';
     var canCarry=copy||!st.done;
     return '<div class="item c-'+esc(cat.key)+(st.done?" done":"")+'" data-id="'+esc(x.id)+'">'
-      +'<div class="top"><span class="badge">'+esc(cat.label)+'</span><span class="tt">'+esc(x.title)+'</span>'
+      +'<div class="top"><span class="badge">'+esc(cat.label)+'</span>'+(partOf(x)?'<span class="badge pt">['+esc(partOf(x))+']</span>':"")+'<span class="tt">'+esc(x.title)+'</span>'
       +(tm?'<span class="tm">'+esc(tm)+'</span>':"")+tags
       +'<button class="st'+(st.active?" active":"")+(st.done?" fin":"")+'" data-a="st" title="클릭하면 상태 전환">'+esc(st.label)+'</button></div>'
       +(x.memo?'<div class="memo">'+esc(x.memo)+'</div>':"")
@@ -670,10 +693,22 @@ function loadJournalField(){
 function updateJHint(msg){
   $("jHint").textContent=msg||(label(sel)+" 일지"+(drafts[sel]!==undefined?" · 미저장 초안 (Enter 또는 저장 버튼)":""));
 }
-function render(){renderCal();renderList()}
+function renderParts(){
+  var bar=$("partBar");bar.hidden=!partFilterOn();
+  if(bar.hidden)return;
+  bar.innerHTML=["all"].concat(WORK_PARTS).map(function(p){
+    return '<button type="button" class="pchip'+(p===partFilter?" on":"")+'" data-p="'+esc(p)+'">'+(p==="all"?"전체":esc(p))+'</button>';
+  }).join("");
+}
+function render(){renderParts();renderCal();renderList()}
+function updatePartUi(){
+  var w=$("fCat").value==="work";
+  $("fPartWrap").hidden=!w;
+  if(!w)$("fPart").value="";
+}
 
 /* ============ 이벤트 ============ */
-function cancelEdit(){editId=null;$("form").reset();$("form").classList.remove("was-validated");$("fSubmit").textContent="추가";$("fCancel").hidden=true;checkTimes()}
+function cancelEdit(){editId=null;$("form").reset();$("form").classList.remove("was-validated");$("fSubmit").textContent="추가";$("fCancel").hidden=true;updatePartUi();checkTimes()}
 function checkTimes(){
   var s=$("fS").value,e=$("fE").value,bad=!!(s&&e&&e<s);
   $("fE").setCustomValidity(bad?"종료 시간은 시작 시간보다 늦어야 합니다.":"");
@@ -683,6 +718,7 @@ function selectDate(d){sel=cursor=d;cancelEdit();render();loadJournalField()}
 $("tabs").addEventListener("click",function(e){
   var b=e.target.closest(".tab");if(!b)return;
   filter=b.dataset.c;
+  if(!partFilterOn())partFilter="all";
   [].forEach.call(document.querySelectorAll(".tab"),function(t){t.classList.toggle("on",t===b)});
   render();      /* 일지 입력란은 건드리지 않음 */
 });
@@ -696,6 +732,11 @@ $("prev").onclick=function(){shift(-1)};
 $("next").onclick=function(){shift(1)};
 $("todayBtn").onclick=function(){selectDate(today())};
 $("modeBtn").onclick=function(){mode=mode==="month"?"week":"month";cursor=sel;renderCal()};
+$("fCat").addEventListener("change",updatePartUi);
+$("partBar").addEventListener("click",function(e){
+  var b=e.target.closest(".pchip");if(!b)return;
+  partFilter=b.dataset.p;render();
+});
 $("fS").addEventListener("input",checkTimes);
 $("fE").addEventListener("input",checkTimes);
 $("fCancel").onclick=cancelEdit;
@@ -707,8 +748,16 @@ $("form").addEventListener("submit",function(e){
   var title=$("fTitle").value.trim();if(!title)return;
   var o={title:title,cat:$("fCat").value,status:$("fSt").value,start:$("fS").value,end:$("fE").value,memo:$("fMemo").value.trim()};
   if(o.start&&o.end&&o.end<o.start){alert("종료 시간은 시작 시간보다 늦어야 합니다.");return}
-  if(editId){var it=byId(editId);if(it){Object.assign(it,o);it.updatedAt=isoNow()}}
-  else{o.date=sel;state.items.push(newItem(o))}
+  var part=(o.cat==="work")?$("fPart").value:"";
+  if(WORK_PARTS.indexOf(part)<0)part="";
+  if(editId){
+    var it=byId(editId);
+    if(it){
+      /* 파트는 tags[0]에만 저장. 기존의 다른 태그는 보존 */
+      var rest=(it.tags||[]).filter(function(t){return WORK_PARTS.indexOf(t)<0});
+      Object.assign(it,o);it.tags=(part?[part]:[]).concat(rest).slice(0,20);it.updatedAt=isoNow();
+    }
+  }else{o.date=sel;o.tags=part?[part]:[];state.items.push(newItem(o))}
   persist();cancelEdit();render();
 });
 
@@ -721,7 +770,7 @@ $("list").addEventListener("click",function(e){
     if(!confirm("이 항목을 삭제할까요?"))return;
     it.deletedAt=now;it.updatedAt=now;if(editId===it.id)cancelEdit();persist();render();
   }else if(a==="edit"){
-    editId=it.id;$("fTitle").value=it.title;$("fCat").value=it.cat;$("fSt").value=it.status;
+    editId=it.id;$("fTitle").value=it.title;$("fCat").value=it.cat;updatePartUi();$("fPart").value=partOf(it);$("fSt").value=it.status;
     $("fS").value=it.start||"";$("fE").value=it.end||"";$("fMemo").value=it.memo||"";checkTimes();
     $("fSubmit").textContent="수정 저장";$("fCancel").hidden=false;$("form").scrollIntoView({behavior:"smooth",block:"center"});$("fTitle").focus();
   }else if(a==="carry")toggleCarry(it);
