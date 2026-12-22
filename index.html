@@ -166,6 +166,32 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .fixed-tag{background:#80633a}.badge.psub{background:#315c9a}.date-range{font-size:11px;color:var(--mu)}
 @media(min-width:700px){.f-date{grid-column:span 3}}
 @media(min-width:700px){.f-part{grid-column:span 3}}
+/* 예정 / 진행 중 / 완료 리스트 창 + 상단 요약 카드 */
+.sum button{background:rgba(255,255,255,.18);border:0;border-radius:14px;padding:10px;text-align:center;color:inherit;font:inherit;cursor:pointer;transition:background .15s}
+.sum button:hover{background:rgba(255,255,255,.3)}
+.sum button.on{background:rgba(255,255,255,.34);box-shadow:inset 0 0 0 2px rgba(255,255,255,.8)}
+.sb-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sb-head h3{margin:0;flex:1;min-width:120px}
+.sb-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.sb-tab{border:1px solid var(--bd);background:var(--cardFlat);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;color:var(--mu);display:inline-flex;gap:5px;align-items:center}
+.sb-tab b{font-size:11px;background:rgba(0,0,0,.08);border-radius:999px;padding:0 6px;min-width:18px;text-align:center}
+.sb-tab.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.sb-tab.on b{background:rgba(255,255,255,.28)}
+.sb-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sb-cols.single{grid-template-columns:1fr}
+.sb-col{border:1px solid var(--bd);border-radius:12px;background:var(--soft);padding:8px;min-width:0}
+.sb-col h4{margin:0 0 8px;font-size:13.5px;display:flex;align-items:center;gap:6px}
+.sb-col h4 .sb-cnt{font-size:11.5px;background:var(--bd);color:var(--tx);border-radius:999px;padding:0 7px}
+.sb-item{border:1px solid var(--bd);border-left:4px solid var(--c);border-radius:10px;background:var(--cardFlat);padding:8px 9px;margin-bottom:7px}
+.sb-item.done .sb-title{text-decoration:line-through;opacity:.65}
+.sb-meta{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:3px}
+.sb-date{font:11.5px ui-monospace,Consolas,monospace;color:var(--mu)}
+.sb-title{font-weight:700;font-size:13.5px;overflow-wrap:anywhere}
+.sb-item .memo{margin-top:3px;font-size:12px}
+.sb-acts{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.sb-acts .btn{padding:2px 8px;font-size:11.5px}
+.sb-empty{color:var(--mu);font-size:12.5px;text-align:center;padding:12px 4px}
+@media(max-width:820px){.sb-cols{grid-template-columns:1fr}}
 </style>
 <style id="catStyle"></style>
 </head>
@@ -204,6 +230,14 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
       <button class="btn" id="modeBtn">주간</button>
     </div>
     <div class="grid" id="calGrid"></div>
+  </section>
+
+  <section class="panel card status-board" id="statusBoard" aria-label="일정 상태별 리스트">
+    <div class="sb-head">
+      <h3>📋 일정 리스트</h3>
+      <div class="sb-tabs" id="sbTabs" role="tablist"></div>
+    </div>
+    <div class="sb-cols" id="sbCols"></div>
   </section>
 
   <section class="panel card">
@@ -246,32 +280,89 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
   <button class="btn" id="copyStaff">전일 인원 복사</button>
   <button class="btn pri" id="reportPrint">🖨️ 작업일보 인쇄 / PDF</button>
  </div>
+ <div class="r-sub no-print report-quick">
+  <label>간편 문구 추가 - 공종<select id="quickTrade"><option value="Burj">Burj</option><option value="전기">전기</option><option value="설비">설비</option><option value="정수장">정수장</option></select></label>
+  <label id="quickSideWrap">구분<select id="quickSide"><option value="주간">주간</option><option value="야간">야간</option></select></label>
+  <label>스케줄<select id="quickSchedule"></select></label>
+  <button class="btn" id="addQuick">문구 추가</button>
+ </div>
  <div class="report-sheet" id="reportSheet">
-  <h2>작업일보 (Maintenance &amp; WTP)</h2>
-  <div class="report-head">
-   <label>팀명(파트명)<input id="rTeam" value="관리재경팀 캠프운영파트"></label>
-   <label>일자<input id="rDate" type="date"></label>
-   <label>날씨<select id="rWeather"><option>맑음</option><option>흐림</option><option>비</option><option>눈</option><option>안개</option><option>강풍</option></select></label>
-   <label>최고온도(℃)<input id="rHigh" type="number" value="15"></label>
-   <label>최저온도(℃)<input id="rLow" type="number" value="4"></label>
+  <div class="dt-top">
+   <table class="dtbl dt-top-tbl">
+    <tbody>
+     <tr class="dt-title-row"><td colspan="22">작 업 일 보(Maintenance &amp; WTP)</td></tr>
+     <tr><td colspan="6" class="dt-team"><span>팀명(파트명) : </span><input id="rTeam" value="관리재경팀 캠프운영파트" aria-label="팀명(파트명)"></td><td colspan="16" class="dt-nb"></td></tr>
+     <tr><td colspan="2" class="dt-lbl">   일      자 : </td><td colspan="6"><input id="rDate" type="date" aria-label="일자"></td><td colspan="14" class="dt-nb"></td></tr>
+     <tr><td colspan="2" class="dt-lbl">  날      씨 :</td><td colspan="7" class="dt-wx"><select id="rWeather" aria-label="날씨"><option>맑음</option><option>흐림</option><option>비</option><option>눈</option><option>안개</option><option>강풍</option></select> / 최고온도 <input id="rHigh" type="number" value="15" aria-label="최고온도">℃ / 최저온도 <input id="rLow" type="number" value="4" aria-label="최저온도">℃</td><td colspan="13" class="dt-nb"></td></tr>
+    </tbody>
+   </table>
+   <div class="dt-approval" aria-label="결재란">
+    <table class="ap-tbl">
+     <tbody>
+      <tr><td class="ap-side"></td><td rowspan="3" class="ap-gj">결<br>재</td><td class="ap-hd">담 당</td><td class="ap-hd">검 토</td><td class="ap-hd">승 인</td><td class="ap-side"></td></tr>
+      <tr><td class="ap-side"></td><td rowspan="2" colspan="3" class="ap-sign"></td><td class="ap-side"></td></tr>
+      <tr><td class="ap-side"></td><td class="ap-side"></td></tr>
+     </tbody>
+    </table>
+   </div>
   </div>
-  <table class="r-approval"><tr><th>담당</th><th>파트장</th><th>팀장</th></tr><tr><td></td><td></td><td></td></tr></table>
-  <table class="r-work"><thead><tr><th>공종</th><th>구분</th><th>전일 주요작업</th><th>금일 주요작업</th></tr></thead><tbody id="tradeRows"></tbody></table>
-  <div class="r-sub no-print">
-   <label>간편 문구 추가 - 공종<select id="quickTrade"><option value="Burj">Burj</option><option value="전기">전기</option><option value="설비">설비</option><option value="정수장">정수장</option></select></label>
-   <label id="quickSideWrap">구분<select id="quickSide"><option value="주간">주간</option><option value="야간">야간</option></select></label>
-   <label>스케줄<select id="quickSchedule"></select></label>
-   <button class="btn" id="addQuick">문구 추가</button>
-  </div>
-  <h3>TCN / IRAQ 출력현황</h3>
-  <div class="staff-grid" id="staffGrid"></div><p id="combinedStaffTotal" class="total">TCN + IRAQ 출근 합계: 0명 · 결근: 0명 · 기타: 0명</p>
-  <h3>※ 노무 특기사항</h3>
-  <div id="laborRows"></div><button class="btn no-print" id="addLabor">＋ 특기사항 행 추가</button>
-  <h3>정수처리 급수 현황 (전일)</h3>
-  <div class="water-grid" id="waterFields"></div>
-  <h3>주요 장비(시설) 현황</h3>
-  <div class="table-scroll"><table class="equipment" id="equipmentTable"></table></div>
-  <h3>엔진펌프 현황</h3><div class="water-grid" id="enginePumpFields"><label>현장 내 우수관로 설치<input data-water="엔진펌프_현장내우수관로" placeholder="기"></label><label>정수처리장<input data-water="엔진펌프_정수처리장" placeholder="기"></label><label>Workshop 정비<input data-water="엔진펌프_Workshop" placeholder="기"></label><label>수리의뢰<input data-water="엔진펌프_수리의뢰" placeholder="기"></label><label>기타<input data-water="엔진펌프_기타" placeholder="기"></label><label>합계<input data-water="엔진펌프_합계" placeholder="자동 계산" readonly></label></div><div class="report-foot">※ 본 작업일보는 일일 작업 및 운영 현황 기록용입니다.</div>
+
+  <table class="dtbl dt-work">
+   <thead><tr><th colspan="2">공종</th><th colspan="10">전일 주요작업</th><th colspan="10">금일 주요작업</th></tr></thead>
+   <tbody id="tradeRows"></tbody>
+  </table>
+
+  <div class="dt-gap"></div>
+
+  <div id="staffGrid" class="dt-staff-wrap"></div>
+  <p id="combinedStaffTotal" class="total dt-sr">TCN + IRAQ 출근 합계: 0명 · 결근: 0명 · 기타: 0명</p>
+
+  <div class="dt-labor-title">※ 노무 특기사항</div>
+  <div id="laborRows"></div>
+  <button class="btn no-print" id="addLabor">＋ 특기사항 행 추가</button>
+
+  <table class="dtbl dt-water">
+   <tbody id="waterFields">
+    <tr><td colspan="22" class="dt-sec">정수처리 급수 현황 ( 전일 )</td></tr>
+    <tr>
+     <td colspan="2" class="dt-hd">구분</td><td colspan="4" class="dt-hd">음용수</td><td colspan="4" class="dt-hd">생활용수</td><td colspan="4" class="dt-hd">생수</td><td colspan="2" class="dt-hd">공업용수</td><td colspan="2" class="dt-hd">합계</td><td colspan="2" class="dt-hd">전일 합계</td><td colspan="2" class="dt-hd">원 수</td>
+    </tr>
+    <tr class="dt-water-prod">
+     <td colspan="2" class="dt-hd">생산량</td>
+     <td colspan="4"><input data-water="음용수" placeholder="예: 141톤/1,000톤" aria-label="음용수"></td>
+     <td colspan="4"><input data-water="생활용수" placeholder="예: 248톤/7,000톤" aria-label="생활용수"></td>
+     <td colspan="4" class="dt-water-saeng"><div class="wl"><span>생수</span><input data-water="생수" placeholder="통/톤" aria-label="생수"></div><div class="wl"><span>ICE</span><input data-water="ICE" placeholder="통/톤" aria-label="ICE"></div></td>
+     <td colspan="2"><input data-water="공업용수" placeholder="예: 0톤" aria-label="공업용수"></td>
+     <td colspan="2"><input data-water="합계" placeholder="예: 476톤" aria-label="합계"></td>
+     <td colspan="2"><input data-water="전일 합계" placeholder="예: 551톤" aria-label="전일 합계"></td>
+     <td colspan="2"><input data-water="원수" placeholder="예: 847톤" aria-label="원수"></td>
+    </tr>
+    <tr><td colspan="2" class="dt-nb"></td><td colspan="4" class="dt-drain">Drain water : <input data-water="Drain water" placeholder="예: 86톤" aria-label="Drain water"></td><td colspan="16" class="dt-nb"></td></tr>
+    <tr class="dt-blankrow"><td colspan="22"></td></tr>
+   </tbody>
+  </table>
+
+  <table class="dtbl dt-equip" id="equipmentTable">
+   <thead>
+    <tr><td colspan="22" class="dt-sec">주요 장비(시설) 현황</td></tr>
+    <tr><td colspan="2" class="dt-hd">구분</td><td colspan="2" class="dt-hd">HENC</td><td colspan="2" class="dt-hd">KOR</td><td colspan="2" class="dt-hd">JUN</td><td colspan="2" class="dt-hd">PC</td><td colspan="2" class="dt-hd">T1</td><td colspan="2" class="dt-hd">T2</td><td colspan="2" class="dt-hd">T3</td><td colspan="2" class="dt-hd">T4</td><td colspan="2" class="dt-hd">부속건물</td><td colspan="2" class="dt-hd">합계</td></tr>
+   </thead>
+   <tbody id="equipBody"></tbody>
+  </table>
+
+  <table class="dtbl dt-engine">
+   <tbody id="enginePumpFields">
+    <tr>
+     <td colspan="2" class="dt-hd">엔진펌프</td>
+     <td colspan="6" class="ep"><span>①현장 내 우수관로 설치 :</span> <input data-water="엔진펌프_현장내우수관로" aria-label="현장 내 우수관로 설치"> <span>기</span></td>
+     <td colspan="4" class="ep"><span>②정수처리장 :</span> <input data-water="엔진펌프_정수처리장" aria-label="정수처리장"> <span>기</span></td>
+     <td colspan="3" class="ep"><span>③Workshop 정비 :</span> <input data-water="엔진펌프_Workshop" aria-label="Workshop 정비"> <span>기</span></td>
+     <td colspan="3" class="ep"><span>④수리의뢰 :</span> <input data-water="엔진펌프_수리의뢰" aria-label="수리의뢰"> <span>기</span></td>
+     <td colspan="2" class="ep ep-etc"><span>⑤기타 :</span> <input data-water="엔진펌프_기타" aria-label="기타"> <span>기 /</span><br><span>only pump</span> <input class="ep-only" data-water="엔진펌프_onlypump" aria-label="only pump"> <span>기</span></td>
+     <td colspan="2" class="ep ep-total"><input data-water="엔진펌프_합계" placeholder="자동" readonly aria-label="엔진펌프 합계"> <span>기</span></td>
+    </tr>
+   </tbody>
+  </table>
  </div>
 </section>
 <dialog id="eventDetail" class="wide"><div id="eventDetailBody"></div></dialog>
@@ -298,55 +389,89 @@ h3.done{text-decoration:line-through;opacity:.65}
 .week-view{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .week-view .week-col{min-width:0;border:1px solid var(--bd);border-radius:8px;padding:5px;min-height:170px}
 .ev-chip{cursor:pointer}.week-view .ev-chip{display:block;width:100%;margin:4px 0;text-align:left;white-space:normal}
-.year-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.year-month{border:1px solid var(--bd);padding:6px;border-radius:8px}.mini-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.mini-day{border:0;background:transparent;padding:3px;font-size:10px}.detail-memo{white-space:pre-wrap;line-height:1.6;max-height:42vh;overflow:auto}.report-sheet{background:#fff;color:#171717;padding:12px;border:1px solid #bbb;font-size:12px}
-.report-sheet h2{text-align:center;margin:4px 0 10px;font-size:21px}
-.report-sheet h3{font-size:14px;margin:10px 0 5px;border-bottom:1px solid #555;padding-bottom:3px}
-.report-head{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:5px}
-.report-head label{font-size:10px}.report-sheet input,.report-sheet select,.report-sheet textarea{width:100%;min-width:0;padding:4px;border:1px solid #aaa;background:#fff;color:#111;font-size:11px}
-.report-sheet table{width:100%;border-collapse:collapse;table-layout:fixed;margin:5px 0}
-.report-sheet th,.report-sheet td{border:1px solid #555;padding:4px;text-align:center;vertical-align:top}
-.r-approval td{height:38px}.r-work th:first-child{width:9%}.r-work th:nth-child(2){width:8%}
-.r-work td textarea{min-height:54px;resize:vertical}
-.staff-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.staff-card{border:1px solid #777;padding:5px}.staff-card h4{margin:2px 0;text-align:center}
-.staff-card table input{width:42px;text-align:center}.staff-card .total{font-weight:bold;background:#eee}
-.labor-row{display:grid;grid-template-columns:.85fr .65fr .8fr .55fr 2.1fr 1.5fr 1.4fr auto;gap:4px;margin:4px 0;align-items:center}
-.water-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-.water-grid label{font-size:10px}.equipment input{width:100%;text-align:center}.equipment th:first-child{width:90px}
-.report-foot{text-align:right;font-size:10px;margin-top:8px}
-@media(max-width:650px){.month-rich .day{height:88px;padding:3px}.month-rich .day .ev-chip{font-size:9px}.report-head{grid-template-columns:1fr 1fr}.staff-grid{grid-template-columns:1fr}.staff-card{padding:4px}.staff-card th,.staff-card td{font-size:8px;padding:1px;line-height:1.1}.staff-card table input{width:100%!important;min-width:0;padding:1px 0!important;font-size:9px!important}.staff-card h4{font-size:12px}.labor-row{grid-template-columns:1fr 1fr}.water-grid{grid-template-columns:1fr 1fr}.r-work td textarea{min-height:68px}.equipment th:first-child{width:48px}.equipment th,.equipment td{font-size:7px;padding:1px;line-height:1.1}.equipment input{font-size:9px!important;padding:1px!important}}
+.year-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.year-month{border:1px solid var(--bd);padding:6px;border-radius:8px}.mini-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.mini-day{border:0;background:transparent;padding:3px;font-size:10px}.detail-memo{white-space:pre-wrap;line-height:1.6;max-height:42vh;overflow:auto}.report-sheet{background:#fff;color:#111;padding:10px;border:1px solid #bbb;font-size:11px;line-height:1.25}
+/* ==== 원본 엑셀 Daily 시트 양식: 22열 그리드(A~V) ==== */
+.dt-top{position:relative}
+.dtbl{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;color:#111}
+.dtbl td,.dtbl th{border:1px solid #000;padding:1px 4px;vertical-align:middle;overflow-wrap:anywhere;word-break:break-word;font-size:11px;height:18px}
+.dtbl .dt-nb{border:0!important;background:transparent!important}
+.dtbl .dt-hd,.dtbl th{background:#d9d9d9;font-weight:700;text-align:center}
+.dtbl .dt-sec{background:#d9d9d9;font-weight:700;text-align:left;font-size:12px;padding:2px 5px}
+.dt-top-tbl td{border:0;font-size:12px;height:20px}
+.dt-top-tbl .dt-title-row td{font-size:22px;font-weight:800;text-align:center;letter-spacing:1px;padding:8px 29.55% 6px 0;border-bottom:0}
+.dt-top-tbl tr:last-child td:not(.dt-nb){border-bottom:1px solid #000}
+.dt-top-tbl input,.dt-top-tbl select{border:0;background:transparent;box-shadow:none;padding:0 2px;border-radius:0;font:inherit;color:inherit;width:auto;min-width:0}
+.dt-team{white-space:nowrap}
+.dt-team input{min-width:0;width:150px}
+.dt-lbl{font-size:12.5px;white-space:pre}
+.dt-top-tbl input[type=number]{width:40px;text-align:center}
+.dt-wx{white-space:nowrap;font-size:11.5px}
+.dt-approval{position:absolute;top:0;right:0;width:29.55%;height:100%;background:#fff}
+.ap-tbl{width:100%;height:100%;border-collapse:collapse;table-layout:fixed}
+.ap-tbl td{border:1px solid #000;text-align:center;font-size:10.5px;font-weight:700;padding:1px}
+.ap-gj{font-size:13px;line-height:1.25;letter-spacing:1px}
+.ap-sign{font-weight:400}
+.dt-work td{vertical-align:top;padding:0}
+.dt-work .dt-trade,.dt-work .dt-sub{vertical-align:middle;padding:2px 3px;text-align:center}
+.dt-work .dt-night td{background:#f2f2f2}
+.dt-work-c{padding:0!important}
+.dt-work-c textarea{width:100%;border:0;background:transparent;box-shadow:none;border-radius:0;padding:1px 4px;resize:none;overflow:hidden;font:inherit;line-height:1.25;min-height:16px;height:16px;display:block;color:inherit;text-align:left}
+.dt-gap{height:8px}
+.dt-staff-wrap{display:flex;flex-direction:column;gap:2px}
+.dt-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+.dt-in{width:100%;border:0;background:transparent;box-shadow:none;border-radius:0;padding:0;text-align:center;font:inherit;color:inherit;-moz-appearance:textfield}
+.dt-in::-webkit-outer-spin-button,.dt-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.dt-total-box{background:#fff;text-align:center;font-weight:700}
+.dt-thin td{height:10px;padding:0}
+.dt-labor-title{font-weight:700;font-size:12px;padding:2px 4px;border-bottom:1px solid #000;margin-top:6px}
+#laborRows{margin-top:2px}
+#laborRows .labor-row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;margin:2px 0;align-items:center}
+#laborRows .labor-row select,#laborRows .labor-row input{padding:2px 4px;font-size:10.5px;border-radius:4px}
+#laborRows .labor-row .btn{padding:2px 6px;font-size:10.5px}
+.dt-water input,.dt-engine input{width:100%;border:0;background:transparent;box-shadow:none;border-radius:0;padding:0 2px;text-align:center;font:inherit;color:inherit;min-width:0}
+.dt-water-saeng .wl{display:flex;gap:3px;align-items:center}
+.dt-water-saeng .wl span{flex:0 0 auto;font-size:9.5px;font-weight:700;color:#444}
+.dt-drain{text-align:left;padding-left:4px!important;white-space:nowrap;font-size:10px;overflow:visible}
+.dt-drain input{display:inline-block;width:70px;text-align:left;font-size:10px}
+.dt-engine .ep{white-space:nowrap;font-size:9.5px;line-height:1.2}
+.dt-engine .ep input{display:inline-block;width:22px;text-align:center;padding:0 1px}
+.dt-engine .ep .ep-only{width:16px}
+.dt-engine .ep-total{font-weight:700}
+.dt-engine .ep span{font-size:9px}
+.dt-blankrow td{height:8px;border:0!important}
+.report-quick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px;font-size:12px;color:var(--tx)}
+.report-quick label{display:flex;gap:4px;align-items:center;white-space:nowrap}
+.report-quick select{width:auto;padding:4px 6px;font-size:12px}
 @media print{
- @page{size:A4 portrait;margin:8mm}
+ @page{size:A4 portrait;margin:6mm}
  html,body{background:#fff!important;background-image:none!important;color:#111!important}
  body.report-mode>*{display:none!important}
  body.report-mode #reportPage{display:block!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;background-image:none!important;min-height:0!important}
  #reportPage .report-actions,#reportPage .no-print,#reportPage #addLabor,.no-print,#laborRows .labor-row button,dialog{display:none!important}
- .report-sheet{border:0!important;padding:0!important;background:#fff!important;color:#111!important;font-size:10px;line-height:1.3;width:auto!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .report-sheet h2{font-size:20px;margin:0 0 5px}
- .report-sheet h3{font-size:12px;margin:7px 0 3px;padding-bottom:2px}
- .report-sheet label{font-size:8.5px}
- .report-head{gap:5px}.report-head label{font-size:8px}
- .report-head input,.report-head select{border:0!important;padding:1px!important;font-size:10px!important;background:#fff!important;appearance:none;-webkit-appearance:none}
- .report-sheet table{margin:3px 0}
- .report-sheet th,.report-sheet td{padding:2px 3px;font-size:9px}
- .r-approval td{height:26px}
- .report-sheet textarea{resize:none!important}
- .report-sheet input,.report-sheet select,.report-sheet textarea{outline:none!important}
- .r-work td textarea{min-height:0!important;height:auto!important;border:0!important;padding:2px!important;font-size:9.5px!important;overflow:hidden;resize:none!important;field-sizing:content;line-height:1.25}
- .staff-grid{gap:6px}.staff-card{padding:3px}
- .staff-card h4{font-size:10px;margin:2px 0}
- .staff-card table{margin:2px 0}
- .staff-card th,.staff-card td{font-size:8.5px;padding:1.5px}
- .staff-card table input{width:26px;border:0!important;padding:0!important;font-size:9px!important;background:#fff!important}
- .staff-card .total{background:#eee!important}
- .labor-row{display:grid!important;grid-template-columns:.85fr .65fr .8fr .55fr 2.1fr 1.5fr 1.4fr auto!important;gap:3px;margin:2px 0}
- .labor-row input,.labor-row select{border:0!important;padding:1.5px!important;font-size:9px!important;min-width:0;background:#fff!important;appearance:none;-webkit-appearance:none}
- .labor-row button{display:none!important}
- .water-grid{gap:3px}.water-grid label{font-size:8.5px}
- .water-grid input{border:0!important;padding:1.5px!important;font-size:9.5px!important;background:#fff!important}
- .equipment input{border:0!important;padding:1.5px!important;font-size:9.5px!important;background:#fff!important}
- .table-scroll{overflow:visible!important}
- .report-foot{font-size:8px;margin-top:4px}
+ .report-sheet{border:0!important;padding:0!important;background:#fff!important;color:#111!important;font-size:10px!important;line-height:1.18!important;width:100%!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .dtbl td,.dtbl th{font-size:10px!important;padding:0.6px 3px!important;height:auto!important;line-height:1.18!important}
+ .dtbl .dt-sec{font-size:10.5px!important;padding:0.6px 4px!important}
+ .dt-top-tbl td{font-size:10.5px!important;height:auto!important;padding:0 2px!important}
+ .dt-top-tbl .dt-title-row td{font-size:25px!important;padding:2px 29.55% 2px 0!important;letter-spacing:1px}
+ .dt-top-tbl input,.dt-top-tbl select{border:0!important;background:transparent!important;padding:0!important;font-size:inherit!important;appearance:none;-webkit-appearance:none}
+ .dt-team input{min-width:0!important;width:150px!important}
+ .dt-approval .ap-tbl td{font-size:8.5px!important;padding:0!important}
+ .ap-gj{font-size:11px!important}
+ .dt-work-c textarea{font-size:10px!important;padding:0.6px 3px!important;height:auto!important;min-height:0!important;line-height:1.18!important;overflow:hidden;resize:none!important;field-sizing:content}
+ .dt-in,.dt-water input,.dt-engine input{border:0!important;background:transparent!important;padding:0 1px!important;font-size:inherit!important}
+ .dt-water input{font-size:9.5px!important}
+ .dt-drain{font-size:9px!important}
+ .dt-engine .ep{font-size:8.5px!important}
+ .dt-engine .ep span{font-size:8px!important}
+ .dt-engine .ep input{width:20px!important}
+ .dt-engine .ep .ep-only{width:14px!important}
+ .dt-gap{height:4px!important}
+ .dt-thin td{height:6px!important}
+ .dt-labor-title{font-size:10px!important;padding:0.6px 3px!important;margin-top:2px!important}
+ #laborRows .labor-row{grid-template-columns:.55fr .45fr .6fr .4fr 1.8fr 1.2fr 1.1fr 0fr!important;gap:2px!important;margin:1px 0!important}
+ #laborRows .labor-row select,#laborRows .labor-row input{font-size:8.5px!important;padding:0.5px!important;border-radius:0!important;border:0!important;background:transparent!important}
+ #laborRows .labor-row button{display:none!important}
+ .dt-blankrow td{height:4px!important}
 }
 </style>
 
@@ -365,7 +490,7 @@ h3.done{text-decoration:line-through;opacity:.65}
 
 <dialog id="syncDlg" class="wide">
   <h3>☁️ 구글 시트 연동</h3>
-  <div class="msg" id="syncHelp">구글 시트(Apps Script)에 일정과 한줄 일지를 보관하면 노트북·핸드폰·다른 브라우저에서 같은 내용을 봅니다. 시트에 저장하면 이 브라우저를 지워도 기록이 남습니다. 주소는 이 브라우저에만 저장됩니다.</div>
+  <div class="msg" id="syncHelp">구글 시트(Apps Script)에 일정과 한줄 일지를 보관하면 노트북·핸드폰·다른 브라우저에서 같은 내용을 봅니다. 시트에 저장하면 이 브라우저를 지워도 기록이 남습니다. 한 번 연결한 주소는 이 브라우저에 계속 보관(기본 키 + 백업 키)되며, 새로고침·재방문 때마다 자동으로 다시 연결됩니다. 일시적인 오류·오프라인일 때는 주소를 지우지 않고 자동 재연결을 기다립니다. [연결 해제]를 직접 누를 때만 지워집니다.</div>
   <div class="fld"><label class="s" for="apiInput">Apps Script 웹 앱 주소 (.../exec)</label><input id="apiInput" type="url" inputmode="url" spellcheck="false" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
   <div class="msg" id="syncMsg"></div>
   <div class="row">
@@ -381,7 +506,7 @@ h3.done{text-decoration:line-through;opacity:.65}
 
 <dialog id="fixedDlg" class="wide">
   <h3>📌 고정 업무 관리</h3>
-  <div class="msg">반복 일정은 기존 일정 JSON의 links 메타데이터에 저장됩니다. 문자·전화는 실제 발송이 아니라 비서 연동용 메모 플래그입니다.</div>
+  <div class="msg">고정 업무(반복 일정)는 기존 일정 JSON의 links 메타데이터에 저장됩니다. 문자·전화는 실제 발송이 아니라 비서 연동용 메모 플래그입니다. 고정 업무는 달력에 자동으로 등록·이월되지 않으며, 이 관리 목록과 오늘의 알림 배너로만 확인합니다.</div>
   <div class="fld"><label class="s" for="fxTitle">업무 제목</label><input id="fxTitle" maxlength="120" placeholder="예: 월간 설비 점검 보고"></div>
   <div class="row">
     <div class="fld" style="flex:1"><label class="s" for="fxCat">카테고리</label><select id="fxCat"><option value="work">직장 업무</option><option value="pers">개인 업무</option></select></div>
@@ -414,6 +539,10 @@ h3.done{text-decoration:line-through;opacity:.65}
 "use strict";
 
 /* ============ 설정 (카테고리/상태는 여기만 고치면 UI·필터·달력 점이 자동 반영) ============ */
+/* ▼ 구글 시트(Apps Script) 웹 앱 주소(.../exec)를 모든 기기·브라우저의 기본 연결로 고정하려면
+     아래 DEFAULT_SHEET_URL 한 줄에 주소를 붙여넣으세요. 비워 두면 [☁️ 시트 연동] 창에서 한 번 연결한
+     주소가 이 브라우저에 영구 보관(기본 키 + 백업 키)되고, 새로고침·재방문 때마다 자동으로 다시 연결됩니다. */
+var DEFAULT_SHEET_URL="";
 var CONFIG={
   schema:"bismayah.platform/daily-log",
   schemaVersion:2,
@@ -422,8 +551,9 @@ var CONFIG={
   clocks:[{tz:"Asia/Baghdad",label:"🇮🇶 바그다드"},{tz:"Asia/Seoul",label:"🇰🇷 서울"}],
   storageKey:"bismayah.platform.dailyLog.v2",
   legacyKey:"dailyLog.v1",
-  apiKey:"bismayah.platform.dailyLog.apiUrl",   /* ☁️ 시트 연동: Apps Script 웹 앱 주소 저장 위치 */
-  defaultApiUrl:"",                               /* 웹 앱 주소를 파일에 고정해 두고 싶을 때만 채움 */
+  apiKey:"bismayah.platform.dailyLog.apiUrl",        /* ☁️ 시트 연동: Apps Script 웹 앱 주소 (기본 키) */
+  apiKeyBak:"bismayah.platform.dailyLog.apiUrl.bak", /* 같은 주소의 백업 키 — 기본 키가 비어도 자동 복원 */
+  defaultApiUrl:DEFAULT_SHEET_URL,                   /* 위 DEFAULT_SHEET_URL 값 (파일에 고정할 때만 채움) */
   source:"daily-log"
 };
 var CATEGORIES=[
@@ -486,14 +616,47 @@ function apiUrlOk(u){
   if(!u)return false;
   try{var x=new URL(u);return (x.protocol==="https:"||x.protocol==="http:")&&!!x.host}catch(e){return false}
 }
-var sync={url:CONFIG.defaultApiUrl||lsGetStr(CONFIG.apiKey)||"",state:"local",lastAt:"",lastErr:"",dirty:false,pushing:false,pending:null,chain:null};
+/* 시트 주소 영구 보관(기본 키 + 백업 키): 사용자가 [연결 해제]를 직접 누르기 전에는
+   어떤 일시 오류·오프라인·빈 응답에도 주소를 지우거나 연동을 풀지 않는다. */
+function sheetUrlLoad(){
+  if(apiUrlOk(CONFIG.defaultApiUrl))return CONFIG.defaultApiUrl;
+  var a=lsGetStr(CONFIG.apiKey),b=lsGetStr(CONFIG.apiKeyBak);
+  if(apiUrlOk(a)){if(b!==a)lsSetStr(CONFIG.apiKeyBak,a);return a}
+  if(apiUrlOk(b)){lsSetStr(CONFIG.apiKey,b);return b}   /* 기본 키가 비었으면 백업 키에서 자동 복원 */
+  return "";
+}
+function sheetUrlSave(u){
+  if(!apiUrlOk(u))return false;
+  sync.url=u;lsSetStr(CONFIG.apiKey,u);lsSetStr(CONFIG.apiKeyBak,u);return true;
+}
+function sheetUrlClear(){lsDelKey(CONFIG.apiKey);lsDelKey(CONFIG.apiKeyBak)}
+var sync={url:sheetUrlLoad(),state:"local",lastAt:"",lastErr:"",dirty:false,pushing:false,pending:null,chain:null,reconnecting:false};
 var SYNC_STATE={
   local:  {text:"💾 로컬 저장",cls:""},
   syncing:{text:"☁️ 동기화 중...",cls:"on"},
   synced: {text:"☁️ 시트 연결됨",cls:"on"},
-  error:  {text:"⚠️ 시트 저장 실패 (로컬에 저장됨)",cls:"warn"},
-  offline:{text:"⚠️ 오프라인·로컬 저장",cls:"warn"}
+  error:  {text:"⚠️ 시트 저장 실패 · 재연결 대기",cls:"warn"},
+  offline:{text:"⚠️ 오프라인 · 재연결 대기",cls:"warn"}
 };
+/* 자동 재연결: 일시 오류·오프라인 뒤에도 주소를 지우지 않고 같은 주소로 다시 붙는다.
+   저장 실패 → 15초 뒤 재시도(최대 2분 간격) · 온라인 복귀/화면 복귀 시 즉시 재시도. */
+var reconnectTimer=null,reconnectDelay=15000,MAX_RECONNECT_DELAY=120000;
+function scheduleReconnect(){
+  if(!sync.url||reconnectTimer)return;
+  var d=Math.min(reconnectDelay,MAX_RECONNECT_DELAY);
+  reconnectTimer=setTimeout(function(){
+    reconnectTimer=null;if(!sync.url)return;
+    if(typeof navigator!=="undefined"&&navigator.onLine===false){reconnectDelay=Math.min(reconnectDelay*2,MAX_RECONNECT_DELAY);scheduleReconnect();return}
+    reconnectNow();
+  },d);
+}
+function reconnectNow(){
+  if(!sync.url||sync.pushing||sync.reconnecting)return;
+  sync.reconnecting=true;
+  syncNow().then(function(){sync.reconnecting=false;reconnectDelay=15000}).catch(function(){
+    sync.reconnecting=false;reconnectDelay=Math.min(reconnectDelay*2,MAX_RECONNECT_DELAY);scheduleReconnect();
+  });
+}
 function hhmm(){
   try{return new Intl.DateTimeFormat("ko-KR",{timeZone:CONFIG.timezone,hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())}catch(e){return ""}
 }
@@ -558,6 +721,7 @@ function scheduleSync(snap){
           var first=!sync.dirty;
           sync.dirty=true;sync.lastErr=(e&&e.message)||"저장 실패";sync.state="error";sync.pending=null;renderSync();
           if(first)notify("시트 저장 실패 — 이 브라우저에는 저장되었습니다. "+(sync.lastErr||""),"err");
+          scheduleReconnect();                 /* 주소는 유지한 채 자동 재연결 */
         }).then(pump);
       })();
     });
@@ -612,6 +776,7 @@ function syncNow(){
     return out;
   }).catch(function(e){
     sync.state="offline";sync.lastErr=(e&&e.message)||"연결 실패";renderSync();
+    scheduleReconnect();                     /* 일시 오류여도 주소는 그대로, 자동 재연결 */
     throw e;
   });
 }
@@ -707,21 +872,13 @@ function parseIncoming(obj){
     if(!p||Date.parse(it.updatedAt)>=Date.parse(p.updatedAt))byId[it.id]=it;
   });
   var items=Object.keys(byId).map(function(k){return byId[k]});
-  if(legacy){   /* v1은 이월 사본 연결 정보가 없어 같은 제목·분류의 다음날 항목으로 추정 연결 */
-    items.forEach(function(it){
-      if(!it._legacyCarried||it.carriedTo)return;
-      var nd=addDays(it.date,1);
-      var m=items.filter(function(x){return x.date===nd&&x.title===it.title&&x.cat===it.cat&&!x.deletedAt&&!x.carriedFrom})[0];
-      if(m){it.carriedTo=m.id;m.carriedFrom={id:it.id,date:it.date}}
-    });
-  }
   items.forEach(function(it){delete it._legacyCarried});
   return {items:items,journals:normJournals(inner.journals||inner.journal),skipped:skipped};
 }
 
 /* ============ 상태 ============ */
 var state={items:[],journals:{}};
-var sel=today(),cursor=sel,mode="month",filter="all",editId=null;
+var sel=today(),cursor=sel,mode="month",filter="all",editId=null,sbTab="all";
 var drafts={};   /* 날짜별 미저장 한줄 일지 초안 (메모리) */
 
 function notify(msg,kind){
@@ -746,7 +903,12 @@ function isFixedMeta(x){return (x.tags||[]).indexOf("__fixed_template__")>=0}
 function isFixedOccurrence(x){return (x.tags||[]).indexOf("__fixed_occurrence__")>=0}
 function rangeStart(x){return validDate(x.startDate)?x.startDate:x.date}
 function rangeEnd(x){return validDate(x.endDate)?x.endDate:x.date}
-function itemsOn(d){return alive().filter(function(x){return !isFixedMeta(x)&&rangeStart(x)<=d&&rangeEnd(x)>=d}).sort(function(a,b){return (a.start||"99:99").localeCompare(b.start||"99:99")})}
+/* 자동 이월 제거: 달력·목록에는 그 날짜에 직접 입력된(date===d) 사용자 일정만 표시한다.
+   고정 업무 템플릿(__fixed_template__)·자동 생성 고정 업무(__fixed_occurrence__)·과거 이월 사본(carriedFrom)은
+   데이터(Items)에서 지우지 않되 화면에는 내보내지 않는다. */
+function isAutoItem(x){return isFixedMeta(x)||isFixedOccurrence(x)}
+function isCarryCopy(x){return !!(x&&x.carriedFrom)}
+function itemsOn(d){return alive().filter(function(x){return !isAutoItem(x)&&!isCarryCopy(x)&&x.date===d}).sort(function(a,b){return (a.start||"99:99").localeCompare(b.start||"99:99")})}
 var partFilter="all",personalFilter="all",workTypeFilter="all",fixedEditId=null;   /* 파트별 필터 + 직장 업무 2단계(현장/서류) */
 function partOf(x){
   if(!x||x.cat!=="work"||!x.tags||!x.tags.length)return "";
@@ -812,8 +974,8 @@ function buildStatic(){
   $("fCat").innerHTML=CATEGORIES.map(function(c){return '<option value="'+esc(c.key)+'">'+esc(c.label)+'</option>'}).join("");
   updatePartUi();
   $("fSt").innerHTML=STATUSES.map(function(s){return '<option value="'+esc(s.key)+'">'+esc(s.label)+'</option>'}).join("");
-  var n=1+STATUSES.filter(function(s){return s.summary}).length;
-  $("sum").style.gridTemplateColumns="repeat("+n+",1fr)";
+  var n=1+STATUSES.length;
+  $("sum").style.gridTemplateColumns="repeat("+n+",minmax(0,1fr))";
 }
 
 /* ============ 시계 ============ */
@@ -857,28 +1019,74 @@ function timeLabel(x){
   return "";
 }
 function shortDate(d){var x=toD(d);return (x.getUTCMonth()+1)+"/"+x.getUTCDate()}
+/* 상단 히어로 요약: 현재 필터가 적용된 전체 기간의 상태별 개수. 카드를 누르면 해당 리스트 창이 열린다. */
+function poolItems(){return alive().filter(function(x){return !isAutoItem(x)&&!isCarryCopy(x)&&vis(x)})}
+function renderSummary(){
+  var pool=poolItems();
+  $("sum").innerHTML='<button type="button" class="sum-card'+(sbTab==="all"?" on":"")+'" data-sb-open="all"><b>'+pool.length+'</b><span>전체 일정</span></button>'
+    +STATUSES.map(function(s){
+      return '<button type="button" class="sum-card'+(sbTab===s.key?" on":"")+'" data-sb-open="'+esc(s.key)+'"><b>'+pool.filter(function(x){return x.status===s.key}).length+'</b><span>'+esc(s.label)+'</span></button>';
+    }).join("");
+}
 function renderList(){
   var all=itemsOn(sel),vs=all.filter(vis);
-  var sums=STATUSES.filter(function(s){return s.summary});
-  $("sum").innerHTML='<div><b>'+all.length+'</b><span>전체 일정</span></div>'+sums.map(function(s){
-    return '<div><b>'+all.filter(function(x){return x.status===s.key}).length+'</b><span>'+esc(s.label)+'</span></div>';
-  }).join("");
+  renderSummary();
   $("planTitle").textContent=label(sel)+" 계획 · 현황";
   $("list").innerHTML=vs.length?vs.map(function(x){
     var st=stOf(x.status),cat=catOf(x.cat),tm=timeLabel(x);
-    var copy=x.carriedTo?byId(x.carriedTo):null;if(copy&&copy.deletedAt)copy=null;
-    var tags="";
-    if(x.carriedFrom)tags+=' <span class="tm">↩ '+(x.carriedFrom.date===addDays(x.date,-1)?"어제":esc(shortDate(x.carriedFrom.date)))+'에서 이월</span>';
-    if(copy)tags+=' <span class="tm">→ '+esc(shortDate(copy.date))+'로 이월됨</span>';
-    var canCarry=copy||!st.done;
     return '<div class="item c-'+esc(cat.key)+(st.done?" done":"")+'" data-id="'+esc(x.id)+'">'
       +'<div class="top"><span class="badge">'+esc(cat.label)+'</span>'+(workSubLabel(x)?'<span class="badge pt">['+esc(workSubLabel(x))+']</span>':"")+'<span class="tt">'+esc(x.title)+'</span>'
-      +(rangeStart(x)!==rangeEnd(x)?'<span class="date-range">'+esc(shortDate(rangeStart(x))+'~'+shortDate(rangeEnd(x)))+'</span>':'')+(tm?'<span class="tm">'+esc(tm)+'</span>':"")+tags
+      +(tm?'<span class="tm">'+esc(tm)+'</span>':"")
       +'<button class="st'+(st.active?" active":"")+(st.done?" fin":"")+'" data-a="st" title="클릭하면 상태 전환">'+esc(st.label)+'</button></div>'
       +(x.memo?'<div class="memo">'+esc(x.memo)+'</div>':"")
-      +'<div class="acts"><button class="btn" data-a="edit">수정</button><button class="btn" data-a="del">삭제</button>'
-      +(canCarry?'<button class="btn" data-a="carry">'+(copy?"이월 취소":"내일로 이월")+'</button>':"")+'</div></div>';
+      +'<div class="acts"><button class="btn" data-a="edit">수정</button><button class="btn" data-a="del">삭제</button></div></div>';
   }).join(""):'<div class="panel empty">이 날짜에 표시할 일정이 없습니다.</div>';
+}
+/* ============ 예정 / 진행 중 / 완료 리스트 창 ============ */
+var SB_LABEL={todo:"🕒 예정",doing:"▶ 진행 중",done:"✅ 완료"};
+var SB_TO={todo:"예정",doing:"▶ 진행 중",done:"✓ 완료"};
+function dateDow(d){var x=toD(d);return d+" ("+DOW[x.getUTCDay()]+")"}
+function sbItems(status){
+  var arr=poolItems().filter(function(x){return x.status===status});
+  arr.sort(function(a,b){
+    var c=(a.date||"").localeCompare(b.date||"");
+    if(c===0)c=(a.start||"99:99").localeCompare(b.start||"99:99");
+    return status==="done"?-c:c;
+  });
+  return arr;
+}
+function renderStatusBoard(){
+  var pool=poolItems(),counts={all:pool.length};
+  STATUSES.forEach(function(s){counts[s.key]=pool.filter(function(x){return x.status===s.key}).length});
+  $("sbTabs").innerHTML='<button type="button" class="sb-tab'+(sbTab==="all"?" on":"")+'" data-sb="all" role="tab">전체 <b>'+counts.all+'</b></button>'
+    +STATUSES.map(function(s){return '<button type="button" class="sb-tab'+(sbTab===s.key?" on":"")+'" data-sb="'+esc(s.key)+'" role="tab">'+esc(s.label)+' <b>'+counts[s.key]+'</b></button>'}).join("");
+  $("sbCols").className="sb-cols"+(sbTab==="all"?"":" single");
+  $("sbCols").innerHTML=STATUSES.map(function(s){
+    var hidden=sbTab!=="all"&&sbTab!==s.key,arr=sbItems(s.key);
+    var body=arr.length?arr.map(function(x){
+      var cat=catOf(x.cat),tm=timeLabel(x);
+      var stBtns=STATUSES.filter(function(o){return o.key!==x.status}).map(function(o){
+        return '<button type="button" class="btn" data-sa="st:'+esc(o.key)+'">'+esc(SB_TO[o.key])+'</button>';
+      }).join("");
+      return '<div class="sb-item c-'+esc(cat.key)+(x.status==="done"?" done":"")+'" data-id="'+esc(x.id)+'">'
+        +'<div class="sb-meta"><span class="sb-date">'+esc(dateDow(x.date))+'</span><span class="badge">'+esc(cat.label)+'</span>'+(workSubLabel(x)?'<span class="badge pt">['+esc(workSubLabel(x))+']</span>':"")+(tm?'<span class="tm">'+esc(tm)+'</span>':"")+'</div>'
+        +'<div class="sb-title">'+esc(x.title)+'</div>'
+        +(x.memo?'<div class="memo">'+esc(x.memo)+'</div>':"")
+        +'<div class="sb-acts">'+stBtns+'<button type="button" class="btn" data-sa="edit">수정</button><button type="button" class="btn" data-sa="del">삭제</button></div></div>';
+    }).join(""):'<div class="sb-empty">'+esc(s.label)+' 일정이 없습니다.</div>';
+    return '<div class="sb-col" data-sb-col="'+esc(s.key)+'"'+(hidden?' hidden':'')+'><h4>'+esc(SB_LABEL[s.key]||s.label)+' <span class="sb-cnt">'+arr.length+'</span></h4>'+body+'</div>';
+  }).join("");
+}
+function openStatusBoard(key){
+  sbTab=key||"all";
+  renderSummary();renderStatusBoard();
+  var el=$("statusBoard");if(el&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function setItemStatus(it,key){
+  if(!it||it.status===key)return;
+  it.status=key;it.updatedAt=isoNow();
+  if(key==="done")it.completedAt=today();else delete it.completedAt;
+  persist();render();
 }
 function savedJournal(d){var j=state.journals[d];return j?j.text:""}
 function loadJournalField(){
@@ -905,7 +1113,7 @@ function renderPersonalParts(){
   var bar=$("persBar");bar.hidden=!personalFilterOn();if(bar.hidden)return;
   bar.innerHTML=["all"].concat(PERSONAL_PARTS).map(function(p){return '<button type="button" class="pchip'+(p===personalFilter?" on":"")+'" data-pp="'+esc(p)+'">'+(p==="all"?"전체":esc(p))+'</button>'}).join("");
 }
-function render(){renderWorkTypes();renderParts();renderPersonalParts();renderCal();renderList();renderFixedBanner()}
+function render(){renderWorkTypes();renderParts();renderPersonalParts();renderCal();renderList();renderStatusBoard();renderFixedBanner()}
 function updatePartUi(){
   var cat=$("fCat").value,w=cat==="work",doc=$("fWorkType").value==="서류";
   $("fWorkTypeWrap").hidden=!w;
@@ -932,7 +1140,14 @@ function checkTimes(){
   var sd=$("fSD").value,ed=$("fED").value,s=$("fS").value,e=$("fE").value,bad=!!(sd&&ed&&ed<sd)||(!!(sd&&ed&&ed===sd&&s&&e&&e<s));
   $("fED").setCustomValidity(bad?"종료 날짜/시간은 시작 날짜/시간보다 빠를 수 없습니다.":"");
 }
-function selectDate(d){sel=cursor=d;autoCarryOver();ensureFixedOccurrences();cancelEdit();render();loadJournalField()}
+function selectDate(d){sel=cursor=d;cancelEdit();render();loadJournalField()}
+function beginEdit(it){
+  if(!it)return;
+  editId=it.id;$("fTitle").value=it.title;$("fCat").value=it.cat;fillFormClass(it);$("fSt").value=it.status;
+  $("fSD").value=rangeStart(it);$("fED").value=rangeEnd(it);$("fS").value=it.start||"";$("fE").value=it.end||"";$("fMemo").value=it.memo||"";checkTimes();
+  $("fSubmit").textContent="수정 저장";$("fCancel").hidden=false;
+  $("form").scrollIntoView({behavior:"smooth",block:"center"});$("fTitle").focus();
+}
 
 $("tabs").addEventListener("click",function(e){
   var b=e.target.closest(".tab");if(!b)return;
@@ -989,45 +1204,13 @@ $("list").addEventListener("click",function(e){
   else if(a==="del"){
     if(!confirm("이 항목을 삭제할까요?"))return;
     it.deletedAt=now;it.updatedAt=now;if(editId===it.id)cancelEdit();persist();render();
-  }else if(a==="edit"){
-    editId=it.id;$("fTitle").value=it.title;$("fCat").value=it.cat;fillFormClass(it);$("fSt").value=it.status;
-    $("fSD").value=rangeStart(it);$("fED").value=rangeEnd(it);$("fS").value=it.start||"";$("fE").value=it.end||"";$("fMemo").value=it.memo||"";checkTimes();
-    $("fSubmit").textContent="수정 저장";$("fCancel").hidden=false;$("form").scrollIntoView({behavior:"smooth",block:"center"});$("fTitle").focus();
-  }else if(a==="carry")toggleCarry(it);
+  }else if(a==="edit")beginEdit(it);
 });
-function toggleCarry(it){
-  var now=isoNow(),copy=it.carriedTo?byId(it.carriedTo):null;
-  if(copy&&copy.deletedAt)copy=null;
-  if(copy){                                   /* 이월 취소 */
-    copy.deletedAt=now;copy.updatedAt=now;it.carriedTo=null;it.updatedAt=now;
-  }else{
-    var dup=alive().filter(function(x){return x.carriedFrom&&x.carriedFrom.id===it.id})[0];   /* 중복 방지 */
-    if(dup){it.carriedTo=dup.id;it.updatedAt=now;notify("이미 이월된 사본이 있어 연결만 복구했습니다.");persist();render();return}
-    var nd=addDays(rangeEnd(it),1);var c=newItem({date:nd,startDate:nd,endDate:nd,title:it.title,cat:it.cat,status:STATUSES[0].key,start:it.start,end:it.end,memo:it.memo,
-      links:JSON.parse(JSON.stringify(it.links||[])),tags:(it.tags||[]).slice(),source:it.source,carriedFrom:{id:it.id,date:it.date}});
-    state.items.push(c);it.carriedTo=c.id;it.updatedAt=now;
-  }
-  persist();render();
-}
 
-/* ============ 자동 이월 / 고정 업무 ============ */
-function autoCarryOver(){
-  var t=today(),changed=false;
-  alive().slice().forEach(function(it){
-    if(isFixedMeta(it)||isFixedOccurrence(it)||it.status==="done"||rangeEnd(it)>=t)return;
-    var next=it.carriedTo?byId(it.carriedTo):null;
-    while(next&&!next.deletedAt&&next.carriedTo){var n=byId(next.carriedTo);if(!n||n.deletedAt)break;next=n;}
-    if(next&&!next.deletedAt){if(rangeEnd(next)<t&&next.status!=="done")it=next;else return;}
-    var dup=alive().filter(function(x){return x.carriedFrom&&x.carriedFrom.id===it.id})[0];
-    if(dup){it.carriedTo=dup.id;it.updatedAt=isoNow();changed=true;return;}
-    var c=newItem({date:t,startDate:t,endDate:t,title:it.title,cat:it.cat,status:it.status,start:it.start,end:it.end,memo:it.memo,links:JSON.parse(JSON.stringify(it.links||[])),tags:(it.tags||[]).slice(),source:it.source,carriedFrom:{id:it.id,date:it.date}});
-    state.items.push(c);it.carriedTo=c.id;it.updatedAt=isoNow();changed=true;
-  });
-  if(changed)persist();
-}
+/* ============ 고정 업무 (달력 자동 등록 없음: 관리 모달 + 알림 배너만 유지) ============ */
 function fixedPayload(tags){var raw=(tags||[]).filter(function(t){return t.indexOf("fx:")===0}).map(function(t){return t.slice(3)}).join("");try{return JSON.parse(decodeURIComponent(raw))}catch(e){return null}}
 function fixedTags(meta){var enc=encodeURIComponent(JSON.stringify(meta)),out=["__fixed_template__"];for(var i=0;i<enc.length;i+=36)out.push("fx:"+enc.slice(i,i+36));return out.slice(0,20)}
-function fixedTemplates(){return alive().filter(isFixedMeta).map(function(x){return fixedPayload(x.tags)}).filter(Boolean)}
+function fixedTemplates(){return alive().filter(isFixedMeta).map(function(x){return fixedPayload(x.tags)}).filter(function(f){return f&&f.title&&f.cycle})}
 function saveFixedTemplate(f){
   var existing=alive().filter(function(x){return isFixedMeta(x)&&x.links.some(function(l){return l.system==="daily-log-fixed"&&l.id===f.id})})[0];
   var meta={id:f.id,title:f.title,cat:f.cat,part:f.part||"",cycle:f.cycle,dow:f.dow,day:f.day,date:f.date,alert:f.alert,sms:!!f.sms,call:!!f.call,updatedAt:isoNow()};
@@ -1035,21 +1218,10 @@ function saveFixedTemplate(f){
   else state.items.push(newItem({date:today(),startDate:today(),endDate:today(),title:f.title,cat:f.cat,status:"done",memo:"",tags:fixedTags(meta),links:[{system:"daily-log-fixed",entity:"",id:f.id}]}));
 }
 function fixedOccurs(f,d){var x=toD(d),dow=x.getUTCDay(),day=x.getUTCDate();if(f.cycle==="weekly")return dow===Number(f.dow);if(f.cycle==="monthly")return day===Number(f.day);if(f.cycle==="yearly")return d.slice(5)===String(f.date||"").slice(5);return false}
-function ensureFixedOccurrences(){
-  var t=today(),changed=false,templates=fixedTemplates();
-  templates.forEach(function(f){
-    var due=f.alert==="1"?addDays(t,1):t;
-    if(!fixedOccurs(f,due))return;
-    var exists=alive().some(function(x){return isFixedOccurrence(x)&&x.links.some(function(l){return l.system==="daily-log-fixed-occurrence"&&l.id===f.id+"@"+due})});
-    if(exists)return;
-    var tags=f.part?[f.part,"__fixed_occurrence__"]:["__fixed_occurrence__"];if(f.sms)tags.push("__notify_sms__");if(f.call)tags.push("__notify_call__");
-    state.items.push(newItem({date:due,startDate:due,endDate:due,title:f.title,cat:f.cat,status:"todo",start:"",end:"",memo:"고정 업무 자동 생성"+(f.sms?" · 문자 메모":"")+(f.call?" · 전화 메모":""),tags:tags,links:[{system:"daily-log-fixed-occurrence",entity:JSON.stringify({templateId:f.id,alert:f.alert,sms:f.sms,call:f.call}),id:f.id+"@"+due}]}));changed=true;
-  });
-  if(changed)persist();
-}
+/* 고정 업무는 달력에 자동으로 생성하지 않는다(자동 이월·자동 등록 없음). 아래 배너는 오늘 해당 고정 업무를 알려주는 참고용이다. */
 function renderFixedBanner(){
   var t=today(),due=fixedTemplates().filter(function(f){return fixedOccurs(f,t)|| (f.alert==="1"&&fixedOccurs(f,addDays(t,1)))}),el=$("fixedBanner");
-  el.hidden=!due.length;if(due.length)el.textContent="📌 오늘의 고정 업무 알림 · "+due.map(function(f){return f.title+(f.alert==="1"?" (1일 전 알림)":"")+(f.sms?" [문자 메모]":"")+(f.call?" [전화 메모]":"")}).join(" · ");
+  el.hidden=!due.length;if(due.length)el.textContent="📌 오늘의 고정 업무 알림 · "+due.map(function(f){return f.title+(f.alert==="1"?" (1일 전 알림)":"")+(f.sms?" [문자 메모]":"")+(f.call?" [전화 메모]":"")}).join(" · ")+" · 달력에는 자동 등록되지 않습니다";
 }
 function renderFixedManager(){
   var fs=fixedTemplates();$("fxList").innerHTML=fs.length?fs.map(function(f){return '<div style="padding:7px 0;border-bottom:1px solid var(--bd)"><b>'+esc(f.title)+'</b> · '+esc(f.cycle==="weekly"?"매주 "+DOW[Number(f.dow)]:f.cycle==="monthly"?"매월 "+f.day+"일":"매년 "+f.date.slice(5))+' · '+(f.alert==="1"?"1일 전":"당일")+(f.sms?" · 문자":"")+(f.call?" · 전화":"")+' <button class="btn" data-fx-edit="'+esc(f.id)+'">수정</button> <button class="btn" data-fx-del="'+esc(f.id)+'">삭제</button></div>'}).join(""):'등록된 고정 업무가 없습니다.';
@@ -1144,8 +1316,9 @@ function pushNote(r){
 function openSyncDlg(){
   var d=$("syncDlg");
   $("apiInput").value=sync.url||"";
-  setSyncMsg(sync.url?"현재 이 브라우저는 시트에 연결되어 있습니다. 다시 확인하려면 [연결 테스트 및 저장] 을 누르세요."
-    :"아직 연결되지 않았습니다. Apps Script 웹 앱 주소를 붙여넣고 [연결 테스트 및 저장] 을 누르세요.");
+  setSyncMsg(sync.url?("현재 이 브라우저는 시트에 연결되어 있습니다. 주소는 계속 보관되며 새로고침해도 자동으로 다시 연결됩니다. 다시 확인하려면 [연결 테스트 및 저장] 을 누르세요."
+      +(sync.state==="offline"||sync.state==="error"?"\n(지금은 연결 대기 중입니다 — 자동으로 다시 시도합니다.)":""))
+    :"아직 연결되지 않았습니다. Apps Script 웹 앱 주소를 붙여넣고 [연결 테스트 및 저장] 을 누르세요.\n한 번 연결하면 주소가 이 브라우저에 계속 보관되어 새로고침해도 자동으로 다시 연결됩니다.");
   renderSync();
   if(d.showModal)d.showModal();else d.setAttribute("open","");
 }
@@ -1158,20 +1331,23 @@ $("syncClose").onclick=closeSyncDlg;
 $("syncTest").onclick=function(){
   var u=$("apiInput").value.trim();
   if(!apiUrlOk(u)){setSyncMsg("주소 형식이 올바르지 않습니다.\nhttps://script.google.com/macros/s/…/exec 형태로 붙여넣으세요.","err");return}
-  var prev=sync.url,btn=this;
+  var btn=this;
   btn.disabled=true;$("syncPull").disabled=true;$("apiInput").disabled=true;
+  sheetUrlSave(u);                        /* 연결되기 전에 먼저 주소를 영구 보관(기본+백업 키) */
+  sync.state="syncing";renderSync();
   setSyncMsg("연결 확인 중... 한 번에 몇 초 걸립니다.");
-  sync.url=u;
   syncNow().then(function(r){
-    lsSetStr(CONFIG.apiKey,u);
+    sheetUrlSave(u);
     setSyncMsg("연결 성공 · 시트에서 일정 "+r.itemCount+"건, 일지 "+r.journalCount+"건을 확인했습니다."
       +(r.localWins||r.journalWins?"\n이 브라우저에만 있던 최신 내용 "+(r.localWins+r.journalWins)+"건을 시트로 올렸습니다.":"")
       +(r.itemCount||r.journalCount?"":"\n(시트가 아직 비어 있습니다. 이 브라우저의 일지 "+alive().length+"건이 저장됩니다.)")
+      +"\n주소는 이 브라우저에 계속 보관되며, 새로고침·재방문 때 자동으로 다시 연결됩니다."
       +pushNote(r),"ok");
   }).catch(function(e){
-    if(sync.url!==prev)sync.url=prev;
-    sync.state=prev?"synced":"local";renderSync();
-    setSyncMsg("연결 실패: "+((e&&e.message)||"알 수 없는 오류")
+    /* 실패해도 주소는 지우지 않는다 — 일시 오류·오프라인일 수 있으므로 재연결 대기 */
+    sync.state="offline";renderSync();
+    setSyncMsg("지금 연결하지 못했습니다: "+((e&&e.message)||"알 수 없는 오류")
+      +"\n주소는 이 브라우저에 저장해 두었습니다. 네트워크·시트가 돌아오면 자동으로 다시 연결합니다."
       +"\n· Apps Script 배포 설정에서 '액세스: 모든 사용자' 인지 확인하세요."
       +"\n· 주소가 /exec 로 끝나는지 확인하세요.","err");
   }).then(function(){btn.disabled=false;$("syncPull").disabled=false;$("apiInput").disabled=false});
@@ -1179,18 +1355,17 @@ $("syncTest").onclick=function(){
 
 /* 지금 시트에서 불러오기 (이 브라우저의 최신 내용이 있으면 시트에도 반영) */
 $("syncPull").onclick=function(){
-  var u=$("apiInput").value.trim(),prev=sync.url,btn=this;
+  var u=$("apiInput").value.trim(),btn=this;
   if(!apiUrlOk(u)&&!sync.url){setSyncMsg("먼저 시트 주소를 입력하세요.","err");return}
   btn.disabled=true;$("syncTest").disabled=true;
+  if(apiUrlOk(u))sheetUrlSave(u);
   setSyncMsg("시트에서 불러오는 중...");
-  if(apiUrlOk(u))sync.url=u;
   syncNow().then(function(r){
-    lsSetStr(CONFIG.apiKey,sync.url);
+    if(sync.url)sheetUrlSave(sync.url);
     setSyncMsg("불러오기 완료 · 일정 "+r.itemCount+"건, 일지 "+r.journalCount+"건."
       +(r.localWins||r.journalWins?"\n이 브라우저의 최신 내용 "+(r.localWins+r.journalWins)+"건은 시트에도 올렸습니다.":"")+pushNote(r),"ok");
   }).catch(function(e){
-    if(sync.url!==prev)sync.url=prev;
-    setSyncMsg("불러오기 실패: "+((e&&e.message)||""),"err");renderSync();
+    setSyncMsg("불러오기 실패: "+((e&&e.message)||"")+"\n저장된 주소는 그대로 두었습니다. 자동으로 다시 연결을 시도합니다.","err");renderSync();
   }).then(function(){btn.disabled=false;$("syncTest").disabled=false});
 };
 
@@ -1208,15 +1383,16 @@ $("syncRetry").onclick=function(){
 $("syncClear").onclick=function(){
   if(!sync.url){setSyncMsg("연결된 시트가 없습니다.");return}
   if(!confirm("이 브라우저에서 시트 연결을 해제할까요?\n시트에 저장된 내용과 이 기기의 일지는 그대로 남습니다."))return;
-  lsDelKey(CONFIG.apiKey);
-  sync.url="";sync.state="local";sync.lastAt="";sync.lastErr="";sync.dirty=false;sync.pending=null;
+  if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}
+  sheetUrlClear();                          /* 사용자가 직접 [연결 해제]를 누를 때만 주소를 지운다 */
+  sync.url="";sync.state="local";sync.lastAt="";sync.lastErr="";sync.dirty=false;sync.pending=null;sync.reconnecting=false;
   $("apiInput").value="";renderSync();
   setSyncMsg("연결을 해제했습니다. 이제부터는 이 브라우저에만 저장됩니다.","ok");
 };
 
 /* ============ 초기화 ============ */
 function init(){
-  buildStatic();tick();setInterval(tick,1000);var dayKey=today();setInterval(function(){tick();if(today()!==dayKey){dayKey=today();autoCarryOver();ensureFixedOccurrences();if(sel<dayKey)selectDate(dayKey);else render()}},30000);renderSync();
+  buildStatic();tick();setInterval(tick,1000);var dayKey=today();setInterval(function(){tick();if(today()!==dayKey){dayKey=today();if(sel<dayKey)selectDate(dayKey);else render()}},30000);renderSync();
   return adapter.load().then(function(r){
     r.corrupt.forEach(function(c){
       notify("저장된 데이터("+c.key+")를 읽을 수 없어 원본을 "+(c.backupKey?"'"+c.backupKey+"' 키에 백업했습니다. 현재 화면은 초기 상태로 복구되었습니다.":"백업하지 못했습니다. 현재 화면은 초기 상태로 복구되었습니다."),"err");
@@ -1232,13 +1408,15 @@ function init(){
     if(data){state.items=data.items;state.journals=data.journals;if(data.skipped)notify("형식 오류 "+data.skipped+"건은 제외되었습니다.")}
     else if(fresh&&!sync.url){state.items=seed();needSave=true}   /* 최초 1회 예시 — 시트 연결 전에만 */
     if(needSave)persist();
-    autoCarryOver();ensureFixedOccurrences();cancelEdit();render();loadJournalField();resetFixedForm();
+    cancelEdit();render();loadJournalField();resetFixedForm();
     if(!sync.url)return;
-    /* 시트에 연결되어 있으면 시트가 기준: 받아와서 합치고, 이 기기가 더 최신이면 올린다 */
+    /* 시트에 연결되어 있으면 시트가 기준: 받아와서 합치고, 이 기기가 더 최신이면 올린다.
+       주소는 이 브라우저에 보관되어 있으므로 일시 오류가 나도 지우지 않고 자동 재연결한다. */
+    sync.state="syncing";renderSync();
     return syncNow().then(function(r){
       if(r.localWins||r.journalWins)notify("시트와 동기화했습니다. 일정 "+r.itemCount+"건 · 일지 "+r.journalCount+"건");
     }).catch(function(e){
-      notify("시트에 연결하지 못했습니다 — 이 브라우저에 저장된 내용으로 계속합니다. ("+((e&&e.message)||"")+")","err");
+      notify("시트에 지금 연결하지 못했습니다 — 저장된 주소로 자동 재연결을 계속 시도하며, 이 브라우저에 저장된 내용으로 계속합니다. ("+((e&&e.message)||"")+")","err");
     });
   });
 }
@@ -1299,7 +1477,14 @@ function reportPush(r){
 }
 function collectReport(){
  var r={date:$("rDate").value,team:$("rTeam").value,weather:$("rWeather").value,high:$("rHigh").value,low:$("rLow").value,works:{},staff:{},labor:[],water:{},equipment:[]};
- document.querySelectorAll("[data-trade]").forEach(function(el){var k=el.dataset.trade,side=el.dataset.side;r.works[k]=r.works[k]||{};r.works[k][side]=el.value});
+ document.querySelectorAll("#reportSheet [data-trade]").forEach(function(el){
+  var k=el.dataset.trade,side=el.dataset.side,line=Number(el.dataset.line||0);
+  r.works[k]=r.works[k]||{};if(!Array.isArray(r.works[k][side]))r.works[k][side]=[];
+  r.works[k][side][line]=el.value;
+ });
+ Object.keys(r.works).forEach(function(k){["prev","today"].forEach(function(side){
+  if(Array.isArray(r.works[k][side]))r.works[k][side]=r.works[k][side].join("\n").replace(/\n+$/,"");
+ });});
  ["TCN","IRAQ"].forEach(function(n){r.staff[n]={};["출근","결근","기타"].forEach(function(row){r.staff[n][row]=[];for(var i=0;i<7;i++)r.staff[n][row].push(Number(($("s_"+n+"_"+row+"_"+i)||{}).value||0))})});
  document.querySelectorAll(".labor-row").forEach(function(row){var a=[];row.querySelectorAll("input,select").forEach(function(x){a.push(x.value)});r.labor.push(a)});
  document.querySelectorAll("[data-water]").forEach(function(x){r.water[x.dataset.water]=x.value});
@@ -1307,14 +1492,86 @@ function collectReport(){
  return r;
 }
 function setVal(id,v){var el=$(id);if(el)el.value=v==null?"":v}
-function renderWorkRows(r){
- var trades=[["(Burj)","Burj",""],["전기","전기","주간"],["전기","전기","야간"],["설비","설비","주간"],["설비","설비","야간"],["정수장","정수장",""]];
- $("tradeRows").innerHTML=trades.map(function(t,i){var key=t[1]+(t[2]?"-"+t[2]:"");var w=(r.works||{})[key]||{};
- return '<tr><th>'+esc(t[0])+'</th><td>'+esc(t[2])+'</td><td><textarea data-trade="'+esc(key)+'" data-side="prev">'+esc(w.prev||"")+'</textarea></td><td><textarea data-trade="'+esc(key)+'" data-side="today">'+esc(w.today||"")+'</textarea></td></tr>'}).join("");
+/* 원본 Daily 시트 5~32행 공종별 주요작업 구조: Burj 6행 / 전기 주간 4·야간 3 / 설비 주간 7·야간 3 / 정수장 4행 */
+var DT_COL_W=[5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.9,5.6,5.6,5.6,5.6,5.6,5.6,4.0,9.4,5.6,9.4,3.7];
+var DT_COL_SUM=DT_COL_W.reduce(function(a,b){return a+b},0);
+function dtcg(){return '<colgroup>'+DT_COL_W.map(function(w){return '<col style="width:'+(w/DT_COL_SUM*100).toFixed(3)+'%">'}).join("")+'</colgroup>'}
+function dtEnsureColgroups(){document.querySelectorAll('#reportSheet table.dtbl').forEach(function(t){if(!t.querySelector('colgroup'))t.insertAdjacentHTML('afterbegin',dtcg())})}
+function dtFitTa(el){try{el.style.height="auto";el.style.height=(el.scrollHeight+1)+"px"}catch(e){}}
+function dtFitAll(){document.querySelectorAll('#tradeRows textarea').forEach(dtFitTa)}
+var WORK_BLOCKS=[
+ {key:"Burj",label:"(Burj)",sub:"",rows:6,grp:"Burj",labCols:2},
+ {key:"전기-주간",label:"전기",sub:"주간",rows:4,grp:"전기"},
+ {key:"전기-야간",label:"",sub:"야간",rows:3,grp:"전기",night:true},
+ {key:"설비-주간",label:"설비",sub:"주간",rows:7,grp:"설비"},
+ {key:"설비-야간",label:"",sub:"야간",rows:3,grp:"설비",night:true},
+ {key:"정수장",label:"정수장",sub:"",rows:4,grp:"정수장",labCols:2}
+];
+function workLines(r,key,side,min){
+ var s=String((((r.works||{})[key]||{})[side])||"");
+ var arr=s===""?[]:s.split("\n");
+ while(arr.length<min)arr.push("");
+ return arr;
 }
+function renderWorkRows(r){
+ var blocks=WORK_BLOCKS.map(function(b){
+  var p=workLines(r,b.key,"prev",b.rows),t=workLines(r,b.key,"today",b.rows);
+  var n=Math.max(p.length,t.length,b.rows);
+  while(p.length<n)p.push("");while(t.length<n)t.push("");
+  return {b:b,prev:p,today:t,n:n};
+ });
+ var grpRows={};blocks.forEach(function(x){grpRows[x.b.grp]=(grpRows[x.b.grp]||0)+x.n});
+ var h="",seenGrp={};
+ blocks.forEach(function(x){
+  for(var i=0;i<x.n;i++){
+   h+='<tr class="'+(x.b.night?"dt-night":"")+'">';
+   if(i===0){
+    if(x.b.labCols===2){h+='<td colspan="2" rowspan="'+x.n+'" class="dt-hd dt-trade">'+esc(x.b.label)+'</td>';}
+    else if(!seenGrp[x.b.grp]){seenGrp[x.b.grp]=1;h+='<td rowspan="'+grpRows[x.b.grp]+'" class="dt-hd dt-trade">'+esc(x.b.label)+'</td>';}
+    if(x.b.sub){h+='<td rowspan="'+x.n+'" class="dt-hd dt-sub">'+esc(x.b.sub)+'</td>';}
+   }
+   h+='<td colspan="10" class="dt-work-c"><textarea rows="1" data-trade="'+esc(x.b.key)+'" data-side="prev" data-line="'+i+'" aria-label="'+esc(x.b.key)+' 전일 '+i+'">'+esc(x.prev[i])+'</textarea></td>';
+   h+='<td colspan="10" class="dt-work-c"><textarea rows="1" data-trade="'+esc(x.b.key)+'" data-side="today" data-line="'+i+'" aria-label="'+esc(x.b.key)+' 금일 '+i+'">'+esc(x.today[i])+'</textarea></td>';
+   h+='</tr>';
+  }
+ });
+ $("tradeRows").innerHTML=h;dtFitAll();dtEnsureColgroups();
+}
+/* 원본 Daily 시트 34~48행: TCN·IRAQ 출력현황 (STAFF/LABOR 7역할 × 출근/결근/기타/합계 + 우측 결근및기타·출근 합계 박스) */
 function renderStaff(r){
- $("staffGrid").innerHTML=["TCN","IRAQ"].map(function(n){return '<div class="staff-card"><h4>'+n+' 출력현황</h4><div class="staff-scroll"><table><thead><tr><th>구분</th>'+STAFF_COLS.map(function(c){return "<th>"+c+"</th>"}).join("")+'<th>합계</th></tr></thead><tbody>'+["출근","결근","기타","합계"].map(function(row){return '<tr><th>'+row+'</th>'+STAFF_COLS.map(function(c,i){var v=(((r.staff||{})[n]||{})[row]||[])[i]||0;return row==="합계"?'<td class="total" data-sum="'+n+'-'+i+'">0</td>':'<td><input type="number" min="0" value="'+Number(v)+'" id="s_'+n+'_'+row+'_'+i+'"></td>'}).join("")+'<td class="total" data-rowtotal="'+n+'-'+row+'">0</td></tr>'}).join("")+'</tbody></table></div></div>'}).join("");
+ var html="";
+ ["TCN","IRAQ"].forEach(function(n,ni){
+  var h='<table class="dtbl dt-staff"><tbody>';
+  h+='<tr><td colspan="18" class="dt-sec">'+n+' 출력현황</td><td colspan="4" class="dt-nb"></td></tr>';
+  h+='<tr><td rowspan="2" colspan="2" class="dt-hd">구분</td><td colspan="6" class="dt-hd">STAFF</td><td colspan="8" class="dt-hd">LABOR</td><td rowspan="2" colspan="2" class="dt-hd">합계</td>';
+  if(ni===1){h+='<td class="dt-nb"></td><td rowspan="2" class="dt-hd">출근 합계</td><td rowspan="2" class="dt-total-box" id="totalPresent">0</td><td class="dt-nb"></td>';}
+  else{h+='<td class="dt-nb"></td><td colspan="2" class="dt-nb"></td><td class="dt-nb"></td>';}
+  h+='</tr>';
+  h+='<tr>'+STAFF_COLS.map(function(c){return '<td colspan="2" class="dt-hd">'+c+'</td>'}).join("");
+  if(ni===0)h+='<td class="dt-nb"></td><td colspan="2" class="dt-nb"></td><td class="dt-nb"></td>';
+  else h+='<td class="dt-nb"></td><td class="dt-nb"></td>';
+  h+='</tr>';
+  ["출근","결근","기타"].forEach(function(row){
+   h+='<tr><td colspan="2" class="dt-hd">'+row+'</td>';
+   for(var i=0;i<STAFF_COLS.length;i++){
+    var v=(((r.staff||{})[n]||{})[row]||[])[i]||0;
+    h+='<td colspan="2" class="dt-numcell"><input class="dt-in" type="number" min="0" value="'+Number(v)+'" id="s_'+n+'_'+row+'_'+i+'" aria-label="'+n+' '+row+' '+STAFF_COLS[i]+'"></td>';
+   }
+   h+='<td colspan="2" class="dt-total-box total" data-rowtotal="'+n+'-'+row+'">0</td><td class="dt-nb"></td>';
+   if(ni===0&&row==="기타")h+='<td rowspan="2" colspan="2" class="dt-hd">결근및기타</td>';
+   else if(ni===1)h+='<td colspan="2" class="dt-nb"></td>';
+   h+='<td class="dt-nb"></td></tr>';
+  });
+  h+='<tr><td colspan="2" class="dt-hd">합계</td>';
+  for(var i=0;i<STAFF_COLS.length;i++)h+='<td colspan="2" class="dt-total-box total" data-sum="'+n+'-'+i+'">0</td>';
+  h+='<td colspan="2" class="dt-total-box total" data-rowtotal="'+n+'-합계">0</td><td class="dt-nb"></td><td colspan="2" class="dt-nb"></td><td class="dt-nb"></td></tr>';
+  if(ni===0)h+='<tr class="dt-thin"><td colspan="18" class="dt-nb"></td><td class="dt-nb"></td><td colspan="2" class="dt-total-box" id="tcnAbsentOther">0</td><td class="dt-nb"></td></tr>';
+  h+='</tbody></table>';
+  html+=h;
+ });
+ $("staffGrid").innerHTML=html;
  $("staffGrid").querySelectorAll("input").forEach(function(x){x.addEventListener("input",staffTotals)});
+ dtEnsureColgroups();
  staffTotals();
 }
 function staffTotals(){
@@ -1324,6 +1581,8 @@ function staffTotals(){
  });
  var totals={};["출근","결근","기타"].forEach(function(row){totals[row]=0;["TCN","IRAQ"].forEach(function(n){for(var i=0;i<7;i++)totals[row]+=Number($("s_"+n+"_"+row+"_"+i).value||0)})});
  $("combinedStaffTotal").textContent="TCN + IRAQ 출근 합계: "+totals["출근"]+"명 · 결근: "+totals["결근"]+"명 · 기타: "+totals["기타"]+"명 · 결근 및 기타: "+(totals["결근"]+totals["기타"])+"명";
+ var tp=$("totalPresent");if(tp)tp.textContent=totals["출근"];
+ var ao=$("tcnAbsentOther");if(ao)ao.textContent=totals["결근"]+totals["기타"];
 }
 function renderLabor(r){
  var rows=(r.labor&&r.labor.length)?r.labor:[["결근","IRAQI","1명","","",""]];
@@ -1351,18 +1610,22 @@ function calcEnginePumpTotal(){
 function renderEnginePump(r){
  var w=(r&&r.water)||{};
  ENGINE_PUMP_KEYS.forEach(function(k){var el=document.querySelector('[data-water="엔진펌프_'+k+'"]');if(el){el.value=w["엔진펌프_"+k]==null?"":w["엔진펌프_"+k];el.oninput=calcEnginePumpTotal}});
+ var op=document.querySelector('[data-water="엔진펌프_onlypump"]');if(op)op.value=w["엔진펌프_onlypump"]==null?"":w["엔진펌프_onlypump"];
  calcEnginePumpTotal();
 }
+var WATER_KEYS=["음용수","생활용수","생수","ICE","공업용수","합계","전일 합계","원수","Drain water"];
 function renderWater(r){
- var fields=[["음용수","예: 141톤/1,000톤"],["생활용수","예: 248톤/7,000톤"],["생수","통/톤"],["ICE","통/톤"],["공업용수","톤"],["합계","톤"],["전일 합계","톤"],["원수","톤"],["Drain water","톤"]];
- $("waterFields").innerHTML=fields.map(function(f){return '<label>'+f[0]+'<input data-water="'+f[0]+'" placeholder="'+f[1]+'" value="'+esc((r.water||{})[f[0]]||"")+'"></label>'}).join("");
- $("waterFields").querySelectorAll("input").forEach(function(x){x.addEventListener("input",reportSave)});
+ var w=(r&&r.water)||{};
+ WATER_KEYS.forEach(function(k){var el=document.querySelector('#waterFields [data-water="'+k+'"]');if(el)el.value=w[k]==null?"":w[k]});
  renderEnginePump(r);
 }
 function renderEquipment(r){
  var vals=(r.equipment&&r.equipment.length)?r.equipment:EQUIP_DEFAULT;
- $("equipmentTable").innerHTML="<thead><tr><th>구분</th>"+EQUIP_COLS.map(function(x){return "<th>"+x+"</th>"}).join("")+"<th>합계</th></tr></thead><tbody>"+vals.map(function(a){return "<tr><th>"+esc(a[0])+"</th>"+EQUIP_COLS.map(function(c,i){return '<td><input type="number" min="0" value="'+Number(a[i+1]||0)+'"></td>'}).join("")+'<td class="equip-total">0</td></tr>'}).join("")+"</tbody>";
+ $("equipBody").innerHTML=vals.map(function(a){
+  return '<tr><th colspan="2" class="dt-hd">'+esc(a[0])+'</th>'+EQUIP_COLS.map(function(c,i){return '<td colspan="2" class="dt-numcell"><input class="dt-in" type="number" min="0" value="'+Number(a[i+1]||0)+'" aria-label="'+esc(a[0])+' '+esc(c)+'"></td>'}).join("")+'<td colspan="2" class="dt-total-box equip-total">0</td></tr>';
+ }).join("");
  $("equipmentTable").querySelectorAll("input").forEach(function(x){x.addEventListener("input",equipmentTotals)});
+ dtEnsureColgroups();
  equipmentTotals();
 }
 function equipmentTotals(){document.querySelectorAll("#equipmentTable tbody tr").forEach(function(tr){var n=0;tr.querySelectorAll("input").forEach(function(x){n+=Number(x.value||0)});tr.querySelector(".equip-total").textContent=n})}
@@ -1373,11 +1636,21 @@ function loadReport(d){
  if(!r.water)r.water={};
  if(!r.water["전일 합계"]){var prior=reportAll[addDays(d,-1)];if(prior&&prior.water)r.water["전일 합계"]=prior.water["합계"]||prior.water["전일 합계"]||"";}
  setVal("rDate",d);setVal("rTeam",r.team);setVal("rWeather",r.weather||"맑음");setVal("rHigh",r.high);setVal("rLow",r.low);
- renderWorkRows(r);renderStaff(r);renderLabor(r);renderWater(r);renderEquipment(r);
+ renderWorkRows(r);renderStaff(r);renderLabor(r);renderWater(r);renderEquipment(r);dtEnsureColgroups();
 }
-function appendWork(key,side,text){var el=document.querySelector('[data-trade="'+key+'"][data-side="'+side+'"]');if(el)el.value+=(el.value?"\n":"")+text;reportSave()}
+function appendWork(key,side,text){
+ var cells=[].slice.call(document.querySelectorAll('#tradeRows [data-trade="'+key+'"][data-side="'+side+'"]'));
+ if(!cells.length)return;
+ var blank=cells.filter(function(c){return !c.value.trim()})[0];
+ if(blank)blank.value=text;
+ else{var last=cells[cells.length-1];last.value=(last.value?last.value+"\n":"")+text}
+ cells.forEach(dtFitTa);
+ reportSave();
+}
 function initReport(){
- setVal("rDate",today());loadReport(today());
+ setVal("rDate",today());dtEnsureColgroups();loadReport(today());
+ document.addEventListener("input",function(e){if(e.target&&e.target.matches&&e.target.matches("#tradeRows textarea"))dtFitTa(e.target)});
+ window.addEventListener("beforeprint",dtFitAll);
  ["rDate","rTeam","rWeather","rHigh","rLow"].forEach(function(id){$(id).addEventListener("change",function(){if(id==="rDate")loadReport(this.value);else reportSave()})});
  $("reportPrint").onclick=function(){reportSave();window.print()};
  $("addLabor").onclick=function(){addLaborRow();reportSave()};
@@ -1469,6 +1742,24 @@ $("quickAddForm").addEventListener("submit",function(e){
  var o=newItem({date:quickDate,startDate:quickDate,endDate:quickDate,title:title,cat:cat,status:"todo",start:$("qStart").value,end:$("qEnd").value,memo:$("qMemo").value,tags:tag?[tag]:[]});
  state.items.push(o);persist();sel=cursor=quickDate;render();$("quickAddDlg").close();
 });
+
+/* 예정 / 진행 중 / 완료 리스트 창 · 상단 요약 연동 */
+$("sum").addEventListener("click",function(e){var b=e.target.closest("[data-sb-open]");if(!b)return;openStatusBoard(b.dataset.sbOpen)});
+$("sbTabs").addEventListener("click",function(e){var b=e.target.closest("[data-sb]");if(!b)return;sbTab=b.dataset.sb;renderSummary();renderStatusBoard()});
+$("sbCols").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-sa]");if(!b)return;
+  var el=b.closest(".sb-item"),it=el&&byId(el.dataset.id);if(!it)return;
+  var a=b.dataset.sa;
+  if(a.indexOf("st:")===0)setItemStatus(it,a.slice(3));
+  else if(a==="edit")beginEdit(it);
+  else if(a==="del"){
+    if(!confirm("이 항목을 삭제할까요?"))return;
+    it.deletedAt=isoNow();it.updatedAt=isoNow();if(editId===it.id)cancelEdit();persist();render();
+  }
+});
+/* 시트 자동 재연결: 온라인 복귀·화면 복귀 시 저장된 주소로 즉시 다시 연결 */
+window.addEventListener("online",function(){if(!sync.url)return;if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}reconnectDelay=15000;reconnectNow()});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&sync.url&&(sync.state==="offline"||sync.state==="error")){reconnectDelay=15000;reconnectNow()}});
 
 init();
 })();
