@@ -42,6 +42,7 @@
     --deskSheen:radial-gradient(1100px 560px at 50% -8%,rgba(255,214,168,.05),rgba(255,214,168,0) 70%),radial-gradient(160% 120% at 50% 50%,rgba(0,0,0,0) 40%,rgba(0,0,0,.5) 100%);}
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{background-color:var(--desk)}
 body{margin:0;color:var(--tx);font:15px/1.5 -apple-system,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
   background-color:var(--desk);
@@ -50,7 +51,7 @@ body{margin:0;color:var(--tx);font:15px/1.5 -apple-system,"Segoe UI","Malgun Got
   background-size:180px 180px,700px 700px,100% 100%;
   background-position:0 0,0 0,50% 0}
 /* 책상 위에 놓인 종이 한 장 */
-.wrap{max-width:1000px;margin:34px auto;padding:26px 30px 30px;position:relative;
+.wrap,.report-wrap{max-width:1000px;margin:12px auto 34px;padding:26px 30px 30px;position:relative;
   min-height:calc(100vh - 68px);border-radius:5px;
   background-color:var(--paper);
   background-image:var(--grain),var(--aging),var(--crease),var(--ruled),var(--paperGrad);
@@ -58,8 +59,8 @@ body{margin:0;color:var(--tx);font:15px/1.5 -apple-system,"Segoe UI","Malgun Got
   background-size:200px 200px,640px 640px,100% 100%,auto,100% 100%;
   background-position:0 0,0 0,0 0,0 -8px,50% 0;
   box-shadow:0 16px 48px rgba(0,0,0,.5),0 3px 10px rgba(0,0,0,.35),inset 0 0 0 1px rgba(120,95,60,.16),inset 0 0 90px rgba(150,120,78,.14)}
-@media (prefers-color-scheme:dark){.wrap{box-shadow:0 16px 48px rgba(0,0,0,.65),0 3px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,235,200,.09),inset 0 0 0 1px rgba(255,235,200,.06),inset 0 0 90px rgba(0,0,0,.4)}}
-@media (max-width:640px){.wrap{max-width:none;margin:0;border-radius:0;min-height:100vh;padding:14px 14px 24px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}}
+@media (prefers-color-scheme:dark){.wrap,.report-wrap{box-shadow:0 16px 48px rgba(0,0,0,.65),0 3px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,235,200,.09),inset 0 0 0 1px rgba(255,235,200,.06),inset 0 0 90px rgba(0,0,0,.4)}}
+@media (max-width:640px){.wrap,.report-wrap{max-width:none;margin:0;border-radius:0;min-height:100vh;padding:14px 14px 24px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}}
 .card,.cal,.item,.jr{background-color:var(--card)}
 .card,.cal{border:1px solid var(--bd)}
 .jr{background-color:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px}
@@ -118,7 +119,9 @@ label.s{font-size:12px;color:var(--mu);display:block;margin-bottom:2px}
 .item.done .tt{text-decoration:line-through;opacity:.6}
 .top{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
 .tt{font-weight:700;flex:1;min-width:150px;overflow-wrap:anywhere}
-.badge{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 10px;color:#fff;background:var(--c)}
+.badge{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 10px;color:#fff;background:var(--c,var(--mu))}
+.badge.st-badge{background:#4b5563}
+h3.done,#eventDetailBody h3.done{text-decoration:line-through;opacity:.65}
 .st{border:1px solid var(--c);color:var(--c);background:transparent;border-radius:999px;padding:2px 12px;font-size:12px;font-weight:700}
 .st.active{background:var(--c);color:#fff}
 .st.fin{background:var(--soft);color:var(--mu);border-color:var(--bd)}
@@ -167,6 +170,10 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 <style id="catStyle"></style>
 </head>
 <body>
+<nav class="bar extra-nav" id="extraNav">
+  <button class="btn on" type="button" data-page="calendar">📅 일정</button>
+  <button class="btn" type="button" data-page="report">🧾 작업일보 (Daily Report)</button>
+</nav>
 <div class="wrap">
   <section class="hero">
     <h1>📒 일일 업무 현황일지</h1>
@@ -182,6 +189,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
   </div>
 
   <div class="bar" id="tabs"></div>
+  <div class="partbar" id="workTypeBar" hidden></div>
   <div class="partbar" id="partBar" hidden></div>
   <div class="partbar" id="persBar" hidden></div>
   <div class="fixedbar"><button class="btn" id="fixedManageBtn" type="button">📌 고정 업무 관리</button></div>
@@ -203,7 +211,8 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
     <form class="add" id="form" autocomplete="off">
       <div class="f-title"><label class="s" for="fTitle">제목</label><input id="fTitle" required maxlength="120" placeholder="할 일 제목"></div>
       <div class="f-cat"><label class="s" for="fCat">카테고리</label><select id="fCat"></select></div>
-      <div class="f-part" id="fPartWrap"><label class="s" for="fPart">파트 (직장 업무)</label><select id="fPart"></select></div>
+      <div class="f-part" id="fWorkTypeWrap" hidden><label class="s" for="fWorkType">구분 (직장 업무)</label><select id="fWorkType"><option value="현장">현장</option><option value="서류">서류</option></select></div>
+      <div class="f-part" id="fPartWrap" hidden><label class="s" for="fPart">파트 (현장)</label><select id="fPart"></select></div>
       <div class="f-st"><label class="s" for="fSt">상태</label><select id="fSt"></select></div>
       <div class="f-date"><label class="s" for="fSD">시작 날짜</label><input type="date" id="fSD"></div>
       <div class="f-t"><label class="s" for="fS">시작 시간 (선택)</label><input type="time" id="fS"></div>
@@ -228,6 +237,131 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
     <input type="file" id="file" accept="application/json,.json" hidden>
   </div>
 </div>
+
+<!-- 확장 기능: 멀티 뷰 캘린더 + 작업일보 -->
+<section id="reportPage" class="report-wrap" hidden>
+ <div class="report-actions no-print">
+  <button class="btn" id="reportLoad">📅 일정에서 자동 불러오기</button>
+  <button class="btn" id="copyYesterday">전일 ← 어제 금일작업 복사</button>
+  <button class="btn" id="copyStaff">전일 인원 복사</button>
+  <button class="btn pri" id="reportPrint">🖨️ 작업일보 인쇄 / PDF</button>
+ </div>
+ <div class="report-sheet" id="reportSheet">
+  <h2>작업일보 (Maintenance &amp; WTP)</h2>
+  <div class="report-head">
+   <label>팀명(파트명)<input id="rTeam" value="관리재경팀 캠프운영파트"></label>
+   <label>일자<input id="rDate" type="date"></label>
+   <label>날씨<select id="rWeather"><option>맑음</option><option>흐림</option><option>비</option><option>눈</option><option>안개</option><option>강풍</option></select></label>
+   <label>최고온도(℃)<input id="rHigh" type="number" value="15"></label>
+   <label>최저온도(℃)<input id="rLow" type="number" value="4"></label>
+  </div>
+  <table class="r-approval"><tr><th>담당</th><th>파트장</th><th>팀장</th></tr><tr><td></td><td></td><td></td></tr></table>
+  <table class="r-work"><thead><tr><th>공종</th><th>구분</th><th>전일 주요작업</th><th>금일 주요작업</th></tr></thead><tbody id="tradeRows"></tbody></table>
+  <div class="r-sub no-print">
+   <label>간편 문구 추가 - 공종<select id="quickTrade"><option value="Burj">Burj</option><option value="전기">전기</option><option value="설비">설비</option><option value="정수장">정수장</option></select></label>
+   <label id="quickSideWrap">구분<select id="quickSide"><option value="주간">주간</option><option value="야간">야간</option></select></label>
+   <label>스케줄<select id="quickSchedule"></select></label>
+   <button class="btn" id="addQuick">문구 추가</button>
+  </div>
+  <h3>TCN / IRAQ 출력현황</h3>
+  <div class="staff-grid" id="staffGrid"></div><p id="combinedStaffTotal" class="total">TCN + IRAQ 출근 합계: 0명 · 결근: 0명 · 기타: 0명</p>
+  <h3>※ 노무 특기사항</h3>
+  <div id="laborRows"></div><button class="btn no-print" id="addLabor">＋ 특기사항 행 추가</button>
+  <h3>정수처리 급수 현황 (전일)</h3>
+  <div class="water-grid" id="waterFields"></div>
+  <h3>주요 장비(시설) 현황</h3>
+  <div class="table-scroll"><table class="equipment" id="equipmentTable"></table></div>
+  <h3>엔진펌프 현황</h3><div class="water-grid" id="enginePumpFields"><label>현장 내 우수관로 설치<input data-water="엔진펌프_현장내우수관로" placeholder="기"></label><label>정수처리장<input data-water="엔진펌프_정수처리장" placeholder="기"></label><label>Workshop 정비<input data-water="엔진펌프_Workshop" placeholder="기"></label><label>수리의뢰<input data-water="엔진펌프_수리의뢰" placeholder="기"></label><label>기타<input data-water="엔진펌프_기타" placeholder="기"></label><label>합계<input data-water="엔진펌프_합계" placeholder="자동 계산" readonly></label></div><div class="report-foot">※ 본 작업일보는 일일 작업 및 운영 현황 기록용입니다.</div>
+ </div>
+</section>
+<dialog id="eventDetail" class="wide"><div id="eventDetailBody"></div></dialog>
+<style>
+#extraNav.extra-nav{max-width:1000px;margin:16px auto 0;padding:0 30px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.extra-nav .on{background:var(--brand);border-color:var(--brand);color:#fff}
+body.report-mode .wrap{display:none!important}
+.report-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.cal-modes{display:flex;gap:5px;flex-wrap:wrap}.cal-modes button{padding:7px 11px}.cal-modes .btn.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.ev-chip.done{text-decoration:line-through;opacity:.58}
+.month-rich .day.sel{background:var(--brand);color:#fff;border-color:var(--brand)}
+.month-rich .day.sel .ev-chip{background:rgba(255,255,255,.24);color:#fff;border-left-color:#fff}
+.staff-scroll{overflow-x:auto}
+.staff-card th,.staff-card td{font-size:10px;line-height:1.15;overflow-wrap:anywhere;word-break:break-word}
+h3.done{text-decoration:line-through;opacity:.65}
+@media (max-width:640px){#extraNav.extra-nav{padding:0 14px;margin:10px auto 0}}
+#calGrid.month-rich{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.month-rich .day{height:116px;display:flex;align-items:flex-start;flex-direction:column;gap:4px;padding:6px;overflow:hidden}
+.month-rich .day .ev-chip{display:block;width:100%;font-size:11px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;border-left:3px solid var(--ev);border-radius:4px;background:var(--soft);padding:2px 4px;color:var(--tx)}
+.month-rich .day .ev-chip.done{text-decoration:line-through;opacity:.58}
+.month-rich .day .dots{display:none}
+#calGrid.day-view{display:block}.day-view .timeline{display:grid;grid-template-columns:54px 1fr;min-height:44px;border-bottom:1px solid var(--bd)}
+.day-view .hour{font-size:11px;color:var(--mu);padding:7px}.day-view .slot{border-left:1px solid var(--bd);padding:4px;min-height:40px}
+.week-view{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.week-view .week-col{min-width:0;border:1px solid var(--bd);border-radius:8px;padding:5px;min-height:170px}
+.ev-chip{cursor:pointer}.week-view .ev-chip{display:block;width:100%;margin:4px 0;text-align:left;white-space:normal}
+.year-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.year-month{border:1px solid var(--bd);padding:6px;border-radius:8px}.mini-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.mini-day{border:0;background:transparent;padding:3px;font-size:10px}.detail-memo{white-space:pre-wrap;line-height:1.6;max-height:42vh;overflow:auto}.report-sheet{background:#fff;color:#171717;padding:12px;border:1px solid #bbb;font-size:12px}
+.report-sheet h2{text-align:center;margin:4px 0 10px;font-size:21px}
+.report-sheet h3{font-size:14px;margin:10px 0 5px;border-bottom:1px solid #555;padding-bottom:3px}
+.report-head{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:5px}
+.report-head label{font-size:10px}.report-sheet input,.report-sheet select,.report-sheet textarea{width:100%;min-width:0;padding:4px;border:1px solid #aaa;background:#fff;color:#111;font-size:11px}
+.report-sheet table{width:100%;border-collapse:collapse;table-layout:fixed;margin:5px 0}
+.report-sheet th,.report-sheet td{border:1px solid #555;padding:4px;text-align:center;vertical-align:top}
+.r-approval td{height:38px}.r-work th:first-child{width:9%}.r-work th:nth-child(2){width:8%}
+.r-work td textarea{min-height:54px;resize:vertical}
+.staff-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.staff-card{border:1px solid #777;padding:5px}.staff-card h4{margin:2px 0;text-align:center}
+.staff-card table input{width:42px;text-align:center}.staff-card .total{font-weight:bold;background:#eee}
+.labor-row{display:grid;grid-template-columns:.85fr .65fr .8fr .55fr 2.1fr 1.5fr 1.4fr auto;gap:4px;margin:4px 0;align-items:center}
+.water-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.water-grid label{font-size:10px}.equipment input{width:100%;text-align:center}.equipment th:first-child{width:90px}
+.report-foot{text-align:right;font-size:10px;margin-top:8px}
+@media(max-width:650px){.month-rich .day{height:88px;padding:3px}.month-rich .day .ev-chip{font-size:9px}.report-head{grid-template-columns:1fr 1fr}.staff-grid{grid-template-columns:1fr}.staff-card{padding:4px}.staff-card th,.staff-card td{font-size:8px;padding:1px;line-height:1.1}.staff-card table input{width:100%!important;min-width:0;padding:1px 0!important;font-size:9px!important}.staff-card h4{font-size:12px}.labor-row{grid-template-columns:1fr 1fr}.water-grid{grid-template-columns:1fr 1fr}.r-work td textarea{min-height:68px}.equipment th:first-child{width:48px}.equipment th,.equipment td{font-size:7px;padding:1px;line-height:1.1}.equipment input{font-size:9px!important;padding:1px!important}}
+@media print{
+ @page{size:A4 portrait;margin:8mm}
+ html,body{background:#fff!important;background-image:none!important;color:#111!important}
+ body.report-mode>*{display:none!important}
+ body.report-mode #reportPage{display:block!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;background-image:none!important;min-height:0!important}
+ #reportPage .report-actions,#reportPage .no-print,#reportPage #addLabor,.no-print,#laborRows .labor-row button,dialog{display:none!important}
+ .report-sheet{border:0!important;padding:0!important;background:#fff!important;color:#111!important;font-size:10px;line-height:1.3;width:auto!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .report-sheet h2{font-size:20px;margin:0 0 5px}
+ .report-sheet h3{font-size:12px;margin:7px 0 3px;padding-bottom:2px}
+ .report-sheet label{font-size:8.5px}
+ .report-head{gap:5px}.report-head label{font-size:8px}
+ .report-head input,.report-head select{border:0!important;padding:1px!important;font-size:10px!important;background:#fff!important;appearance:none;-webkit-appearance:none}
+ .report-sheet table{margin:3px 0}
+ .report-sheet th,.report-sheet td{padding:2px 3px;font-size:9px}
+ .r-approval td{height:26px}
+ .report-sheet textarea{resize:none!important}
+ .report-sheet input,.report-sheet select,.report-sheet textarea{outline:none!important}
+ .r-work td textarea{min-height:0!important;height:auto!important;border:0!important;padding:2px!important;font-size:9.5px!important;overflow:hidden;resize:none!important;field-sizing:content;line-height:1.25}
+ .staff-grid{gap:6px}.staff-card{padding:3px}
+ .staff-card h4{font-size:10px;margin:2px 0}
+ .staff-card table{margin:2px 0}
+ .staff-card th,.staff-card td{font-size:8.5px;padding:1.5px}
+ .staff-card table input{width:26px;border:0!important;padding:0!important;font-size:9px!important;background:#fff!important}
+ .staff-card .total{background:#eee!important}
+ .labor-row{display:grid!important;grid-template-columns:.85fr .65fr .8fr .55fr 2.1fr 1.5fr 1.4fr auto!important;gap:3px;margin:2px 0}
+ .labor-row input,.labor-row select{border:0!important;padding:1.5px!important;font-size:9px!important;min-width:0;background:#fff!important;appearance:none;-webkit-appearance:none}
+ .labor-row button{display:none!important}
+ .water-grid{gap:3px}.water-grid label{font-size:8.5px}
+ .water-grid input{border:0!important;padding:1.5px!important;font-size:9.5px!important;background:#fff!important}
+ .equipment input{border:0!important;padding:1.5px!important;font-size:9.5px!important;background:#fff!important}
+ .table-scroll{overflow:visible!important}
+ .report-foot{font-size:8px;margin-top:4px}
+}
+</style>
+
+
+<dialog id="quickAddDlg" class="wide">
+ <h3>＋ 일정 추가 <button type="button" id="quickClose" class="btn" style="float:right">✕</button></h3>
+ <p id="quickDateLabel"></p>
+ <form id="quickAddForm" autocomplete="off">
+  <div class="fld"><label>제목</label><input id="qTitle" required maxlength="120"></div>
+  <div class="row"><div class="fld" style="flex:1"><label>카테고리</label><select id="qCat"><option value="work">직장 업무</option><option value="pers">개인 업무</option><option value="dev">개인 개발</option></select></div><div class="fld" style="flex:1" id="qWorkTypeWrap"><label>구분 (직장 업무)</label><select id="qWorkType"><option value="현장">현장</option><option value="서류">서류</option></select></div><div class="fld" style="flex:1" id="qPartWrap"><label>현장 파트</label><select id="qPart"></select></div></div>
+  <div class="row"><div class="fld" style="flex:1"><label>시작 시간</label><input id="qStart" type="time"></div><div class="fld" style="flex:1"><label>종료 시간</label><input id="qEnd" type="time"></div></div>
+  <div class="fld"><label>상세 메모</label><textarea id="qMemo" rows="4"></textarea></div>
+  <div class="row"><button class="btn pri" type="submit">일정 저장</button><button class="btn" type="button" id="quickCancel">취소</button></div>
+ </form>
+</dialog>
 
 <dialog id="syncDlg" class="wide">
   <h3>☁️ 구글 시트 연동</h3>
@@ -299,8 +433,10 @@ var CATEGORIES=[
   /* 예: {key:"water",label:"정수장",color:"#0e7490",colorDark:"#22d3ee"} */
 ];
 /* 직장 업무 파트: 새 필드 없이 항목의 tags 배열 첫 번째 값으로 저장 (Code.gs 호환) */
-var WORK_PARTS=["전기","배관","열원장치","영선","부르즈 한화"];
-var PERSONAL_PARTS=["서류 업무","집안일"];
+var WORK_PARTS=["전기","배관","열원장치","영선","부르즈 한화","정수장"];
+var PERSONAL_PARTS=["개인 업무"];
+var WORK_TYPES=["현장","서류"];
+var WORK_DOC="서류";
 var STATUSES=[
   {key:"todo", label:"예정"},
   {key:"doing",label:"진행중",active:true,summary:true},
@@ -611,17 +747,37 @@ function isFixedOccurrence(x){return (x.tags||[]).indexOf("__fixed_occurrence__"
 function rangeStart(x){return validDate(x.startDate)?x.startDate:x.date}
 function rangeEnd(x){return validDate(x.endDate)?x.endDate:x.date}
 function itemsOn(d){return alive().filter(function(x){return !isFixedMeta(x)&&rangeStart(x)<=d&&rangeEnd(x)>=d}).sort(function(a,b){return (a.start||"99:99").localeCompare(b.start||"99:99")})}
-var partFilter="all",personalFilter="all",fixedEditId=null;   /* 파트별 필터 */
+var partFilter="all",personalFilter="all",workTypeFilter="all",fixedEditId=null;   /* 파트별 필터 + 직장 업무 2단계(현장/서류) */
 function partOf(x){
   if(!x||x.cat!=="work"||!x.tags||!x.tags.length)return "";
+  if(x.tags[0]==="현장"&&x.tags[1]&&WORK_PARTS.indexOf(x.tags[1])>=0)return x.tags[1];
   return WORK_PARTS.indexOf(x.tags[0])>=0?x.tags[0]:"";
 }
-function partFilterOn(){return filter==="all"||filter==="work"}
-function personalPartOf(x){for(var i=0;i<PERSONAL_PARTS.length;i++)if((x.tags||[]).indexOf(PERSONAL_PARTS[i])>=0)return PERSONAL_PARTS[i];return ""}
-function personalFilterOn(){return filter==="all"||filter==="pers"}
+function workKindOf(x){
+  if(!x||x.cat!=="work")return "";
+  if(partOf(x))return "현장";
+  if((x.tags||[]).indexOf(WORK_DOC)>=0)return "서류";
+  return "";
+}
+function workSubLabel(x){
+  var k=workKindOf(x);
+  if(k==="서류")return "서류";
+  if(k==="현장")return "현장·"+partOf(x);
+  return "";
+}
+function partFilterOn(){return filter==="work"}
+function personalPartOf(x){return x&&x.cat==="pers"?"개인 업무":""}
+function personalFilterOn(){return filter==="pers"}
 function vis(x){
   if(!(filter==="all"||x.cat===filter))return false;
-  if(partFilterOn()&&partFilter!=="all"&&partOf(x)!==partFilter)return false;
+  if(partFilterOn()){
+    if(workTypeFilter==="현장"){
+      if(x.cat!=="work"||workKindOf(x)!=="현장")return false;
+      if(partFilter!=="all"&&partOf(x)!==partFilter)return false;
+    }else if(workTypeFilter==="서류"){
+      if(x.cat!=="work"||workKindOf(x)!=="서류")return false;
+    }
+  }
   if(personalFilterOn()&&personalFilter!=="all"&&personalPartOf(x)!==personalFilter)return false;
   return true;
 }
@@ -716,7 +872,7 @@ function renderList(){
     if(copy)tags+=' <span class="tm">→ '+esc(shortDate(copy.date))+'로 이월됨</span>';
     var canCarry=copy||!st.done;
     return '<div class="item c-'+esc(cat.key)+(st.done?" done":"")+'" data-id="'+esc(x.id)+'">'
-      +'<div class="top"><span class="badge">'+esc(cat.label)+'</span>'+(partOf(x)?'<span class="badge pt">['+esc(partOf(x))+']</span>':"")+(personalPartOf(x)?'<span class="badge psub">['+esc(personalPartOf(x))+']</span>':"")+'<span class="tt">'+esc(x.title)+'</span>'
+      +'<div class="top"><span class="badge">'+esc(cat.label)+'</span>'+(workSubLabel(x)?'<span class="badge pt">['+esc(workSubLabel(x))+']</span>':"")+'<span class="tt">'+esc(x.title)+'</span>'
       +(rangeStart(x)!==rangeEnd(x)?'<span class="date-range">'+esc(shortDate(rangeStart(x))+'~'+shortDate(rangeEnd(x)))+'</span>':'')+(tm?'<span class="tm">'+esc(tm)+'</span>':"")+tags
       +'<button class="st'+(st.active?" active":"")+(st.done?" fin":"")+'" data-a="st" title="클릭하면 상태 전환">'+esc(st.label)+'</button></div>'
       +(x.memo?'<div class="memo">'+esc(x.memo)+'</div>':"")
@@ -732,8 +888,14 @@ function loadJournalField(){
 function updateJHint(msg){
   $("jHint").textContent=msg||(label(sel)+" 일지"+(drafts[sel]!==undefined?" · 미저장 초안 (Enter 또는 저장 버튼)":""));
 }
+function renderWorkTypes(){
+  var bar=$("workTypeBar"),on=partFilterOn();bar.hidden=!on;if(!on)return;
+  bar.innerHTML=[["all","전체"],["현장","현장"],["서류","서류"]].map(function(t){
+    return '<button type="button" class="pchip'+(t[0]===workTypeFilter?" on":"")+'" data-wt="'+esc(t[0])+'">'+esc(t[1])+'</button>';
+  }).join("");
+}
 function renderParts(){
-  var bar=$("partBar");bar.hidden=!(filter==="all"||filter==="work");
+  var bar=$("partBar");bar.hidden=!(partFilterOn()&&workTypeFilter==="현장");
   if(bar.hidden)return;
   bar.innerHTML=["all"].concat(WORK_PARTS).map(function(p){
     return '<button type="button" class="pchip'+(p===partFilter?" on":"")+'" data-p="'+esc(p)+'">'+(p==="all"?"전체":esc(p))+'</button>';
@@ -743,14 +905,25 @@ function renderPersonalParts(){
   var bar=$("persBar");bar.hidden=!personalFilterOn();if(bar.hidden)return;
   bar.innerHTML=["all"].concat(PERSONAL_PARTS).map(function(p){return '<button type="button" class="pchip'+(p===personalFilter?" on":"")+'" data-pp="'+esc(p)+'">'+(p==="all"?"전체":esc(p))+'</button>'}).join("");
 }
-function render(){renderParts();renderPersonalParts();renderCal();renderList();renderFixedBanner()}
+function render(){renderWorkTypes();renderParts();renderPersonalParts();renderCal();renderList();renderFixedBanner()}
 function updatePartUi(){
-  var cat=$("fCat").value,w=cat==="work",p=cat==="pers";
-  $("fPartWrap").hidden=!(w||p);
-  $("fPartWrap").querySelector("label").textContent=w?"파트 (직장 업무)":"하위 분류 (개인 업무)";
-  var vals=w?WORK_PARTS:(p?PERSONAL_PARTS:[]),cur=$("fPart").value;
-  $("fPart").innerHTML='<option value="">선택(선택)</option>'+vals.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>'}).join("");
-  if(vals.indexOf(cur)>=0)$("fPart").value=cur;
+  var cat=$("fCat").value,w=cat==="work",doc=$("fWorkType").value==="서류";
+  $("fWorkTypeWrap").hidden=!w;
+  $("fPartWrap").hidden=!w||doc;
+  if(!w){$("fPart").innerHTML='<option value="">-</option>';return;}
+  var cur=$("fPart").value;
+  $("fPart").innerHTML='<option value="">선택(선택)</option>'+WORK_PARTS.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>'}).join("");
+  if(WORK_PARTS.indexOf(cur)>=0)$("fPart").value=cur;
+}
+function fillFormClass(it){
+  if(it.cat==="work"){
+    var k=workKindOf(it);
+    $("fWorkType").value=k==="서류"?"서류":"현장";
+    updatePartUi();
+    $("fPart").value=k==="현장"?partOf(it):"";
+  }else{
+    $("fWorkType").value="현장";updatePartUi();
+  }
 }
 
 /* ============ 이벤트 ============ */
@@ -764,11 +937,10 @@ function selectDate(d){sel=cursor=d;autoCarryOver();ensureFixedOccurrences();can
 $("tabs").addEventListener("click",function(e){
   var b=e.target.closest(".tab");if(!b)return;
   filter=b.dataset.c;
-  if(!partFilterOn())partFilter="all";if(!personalFilterOn())personalFilter="all";
+  if(!partFilterOn()){workTypeFilter="all";partFilter="all";}if(!personalFilterOn())personalFilter="all";
   [].forEach.call(document.querySelectorAll(".tab"),function(t){t.classList.toggle("on",t===b)});
   render();      /* 일지 입력란은 건드리지 않음 */
 });
-$("calGrid").addEventListener("click",function(e){var b=e.target.closest(".day");if(b)selectDate(b.dataset.d)});
 function shift(n){
   if(mode==="week")cursor=addDays(cursor,7*n);
   else{var c=toD(cursor);cursor=fmt(new Date(Date.UTC(c.getUTCFullYear(),c.getUTCMonth()+n,1)))}
@@ -779,6 +951,7 @@ $("next").onclick=function(){shift(1)};
 $("todayBtn").onclick=function(){selectDate(today())};
 $("modeBtn").onclick=function(){mode=mode==="month"?"week":"month";cursor=sel;renderCal()};
 $("fCat").addEventListener("change",updatePartUi);
+$("workTypeBar").addEventListener("click",function(e){var b=e.target.closest(".pchip");if(!b)return;workTypeFilter=b.dataset.wt;if(workTypeFilter!=="현장")partFilter="all";render()});
 $("partBar").addEventListener("click",function(e){var b=e.target.closest(".pchip");if(!b)return;partFilter=b.dataset.p;render()});
 $("persBar").addEventListener("click",function(e){var b=e.target.closest(".pchip");if(!b)return;personalFilter=b.dataset.pp;render()});
 $("fS").addEventListener("input",checkTimes);$("fE").addEventListener("input",checkTimes);$("fSD").addEventListener("change",function(){if(!$ ("fED").value||$("fED").value<this.value)$("fED").value=this.value;checkTimes()});$("fED").addEventListener("change",checkTimes);
@@ -792,18 +965,19 @@ $("form").addEventListener("submit",function(e){
   var o={title:title,cat:$("fCat").value,status:$("fSt").value,startDate:$("fSD").value||sel,endDate:$("fED").value||($("fSD").value||sel),start:$("fS").value,end:$("fE").value,memo:$("fMemo").value.trim()};
   o.date=o.startDate;
   if(o.endDate<o.startDate||(o.endDate===o.startDate&&o.start&&o.end&&o.end<o.start)){alert("종료 날짜/시간은 시작 날짜/시간보다 빠를 수 없습니다.");return}
-  var part=$("fPart").value;
-  if(o.cat==="work"&&WORK_PARTS.indexOf(part)<0)part="";
-  if(o.cat==="pers"&&PERSONAL_PARTS.indexOf(part)<0)part="";
-  if(o.cat!=="work"&&o.cat!=="pers")part="";
+  var part=$("fPart").value,tag="";
+  if(o.cat==="work"){
+    if($("fWorkType").value==="서류")tag=WORK_DOC;
+    else if(WORK_PARTS.indexOf(part)>=0)tag=part;
+  }
   if(editId){
     var it=byId(editId);
     if(it){
-      /* 파트는 tags[0]에만 저장. 기존의 다른 태그는 보존 */
-      var rest=(it.tags||[]).filter(function(t){return WORK_PARTS.indexOf(t)<0&&PERSONAL_PARTS.indexOf(t)<0});
-      Object.assign(it,o);it.tags=(part?[part]:[]).concat(rest).slice(0,20);it.updatedAt=isoNow();
+      /* 구분/파트는 tags 첫 자리에만 저장. 기존의 다른 태그는 보존 */
+      var rest=(it.tags||[]).filter(function(t){return WORK_PARTS.indexOf(t)<0&&PERSONAL_PARTS.indexOf(t)<0&&t!==WORK_DOC&&t!=="현장"});
+      Object.assign(it,o);it.tags=(tag?[tag]:[]).concat(rest).slice(0,20);it.updatedAt=isoNow();
     }
-  }else{o.date=o.startDate;o.tags=part?[part]:[];state.items.push(newItem(o))}
+  }else{o.date=o.startDate;o.tags=tag?[tag]:[];state.items.push(newItem(o))}
   persist();cancelEdit();render();
 });
 
@@ -816,7 +990,7 @@ $("list").addEventListener("click",function(e){
     if(!confirm("이 항목을 삭제할까요?"))return;
     it.deletedAt=now;it.updatedAt=now;if(editId===it.id)cancelEdit();persist();render();
   }else if(a==="edit"){
-    editId=it.id;$("fTitle").value=it.title;$("fCat").value=it.cat;updatePartUi();$("fPart").value=it.cat==="work"?partOf(it):personalPartOf(it);$("fSt").value=it.status;
+    editId=it.id;$("fTitle").value=it.title;$("fCat").value=it.cat;fillFormClass(it);$("fSt").value=it.status;
     $("fSD").value=rangeStart(it);$("fED").value=rangeEnd(it);$("fS").value=it.start||"";$("fE").value=it.end||"";$("fMemo").value=it.memo||"";checkTimes();
     $("fSubmit").textContent="수정 저장";$("fCancel").hidden=false;$("form").scrollIntoView({behavior:"smooth",block:"center"});$("fTitle").focus();
   }else if(a==="carry")toggleCarry(it);
@@ -1068,6 +1242,234 @@ function init(){
     });
   });
 }
+
+/* ===== Daily Report + four calendar modes (extension) ===== */
+var calMode="month", detailId=null, reportKey="dailyLog.reports.v1", reportSyncTimer=null;
+var BURJ_SCHEDULE={
+ "일요일":["1F 카페트, 가구 청소","전기실 주요 설비 외관 점검 및 환경 정비"],
+ "월요일":["2F 카페트, 가구 청소","1F AV, VIP room 가구, 카페트 청소","펌프실 내부 점검"],
+ "화요일":["1~2F 화장실 청소","3F Solar Panel, 에어컨 실외기 청소","1~9F 비상계단 청소"],
+ "수요일":["현관 유리, 계단 물청소","어린이 방, 2F LG 가구 샘플 방 유리 청소"],
+ "목요일":["16F 기계실 에어컨 실외기 청소","17~18F 카페트, 유리 청소","10~18F 비상계단 청소"]
+};
+var WATER_SCHEDULE=[
+ "캠프 주요 식당 음용수 수질 분석 및 잔류 염소 측정 점검",
+ "역삼투압 정수설비 멤브레인 필터 스케일 방지제 보충 작업",
+ "생수생산 설비 세병기 및 충진기 유지보수 점검",
+ "역삼투압 정수설비 공압라인 누설 및 제어회로 점검",
+ "상향류식 모래여과설비 역세 작업",
+ "정수장 내 수풀 및 오물 제거",
+ "생활용수 응집제 약품 보충작업",
+ "하수처리 펌프 흡입관 후트 밸브 분해 소제",
+ "상향류식 모래여과 설비 공압라인 누설 및 제어회로 점검",
+ "공기 압축기 3기 정기 예방보전 및 점검",
+ "약품실 정량펌프 정기 예방보전 및 점검",
+ "비상 저류지 배수 펌프 여과망 분해 소제 및 제어반 내부 청소",
+ "비상저류지 주변 수풀새싹 및 오물 제거",
+ "외부 취수장 수위 감시 대기",
+ "역삼투압 정수 설비 카트리지 필터 교체",
+ "비상 저류지 순환 펌프 유지보수 점검",
+ "하수처리 배수 엔진 펌프 유지보수 점검",
+ "하수처리 엔진 펌프 보수 정비 작업"
+];
+var REPORT_NAMES=["C1240199 Ayad Ali Mohammed","C1240200 Abbas Radhi Dalaly","C1240195 Muntadhar Radhi Dalay","C1250021 Hisham Hamid Farhan","3182057 MOHAMMAD HABIBUR RAHMAN","3180403 NIRMOL CHANDRA SUTRADHAR","3182194 ZAHIDUL ISLAM","3192237 SHAHINUR RAHOMAN","3192264 MD AJAHAR","3190636 BADHON MOLLIK"];
+var STAFF_COLS=["Supervisor","Engineer","Admin","Operator","Foreman","Skilled","Unskilled"];
+var EQUIP_COLS=["HENC","KOR","JUN","PC","T1","T2","T3","T4","부속건물"];
+var EQUIP_DEFAULT=[
+ ["A/C",735,840,649,242,491,473,467,473,275],
+ ["온수기",270,384,144,24,2,2,2,1,23],
+ ["보일러",3,1,7,4,17,13,13,11,2],
+ ["배분전반",81,79,71,29,59,61,59,59,30]
+];
+function reportRead(){try{return JSON.parse(localStorage.getItem(reportKey)||"{}")}catch(e){return {}}}
+function reportCurrent(){
+ var d=$("rDate").value||today(), all=reportRead(), r=all[d];
+ if(!r)r={date:d,team:"관리재경팀 캠프운영파트",weather:"맑음",high:15,low:4,works:{},staff:{},labor:[],water:{},equipment:EQUIP_DEFAULT.map(function(a){return a.slice()})};
+ return r;
+}
+function reportSave(){
+ var r=collectReport(), all=reportRead();r.updatedAt=new Date().toISOString();all[r.date]=r;
+ try{localStorage.setItem(reportKey,JSON.stringify(all))}catch(e){notify("작업일보 로컬 저장 공간이 부족합니다.","err")}
+ if(sync.url){if(reportSyncTimer)clearTimeout(reportSyncTimer);reportSyncTimer=setTimeout(function(){reportPush(r)},900)}
+}
+function reportPush(r){
+ fetch(sync.url,{method:"POST",body:JSON.stringify({action:"saveDailyReport",date:r.date,data:r})})
+ .then(function(x){return x.json()}).then(function(x){if(!x.ok)throw Error(x.error||"저장 실패")})
+ .catch(function(e){console.warn("DailyReports sheet sync:",e.message)});
+}
+function collectReport(){
+ var r={date:$("rDate").value,team:$("rTeam").value,weather:$("rWeather").value,high:$("rHigh").value,low:$("rLow").value,works:{},staff:{},labor:[],water:{},equipment:[]};
+ document.querySelectorAll("[data-trade]").forEach(function(el){var k=el.dataset.trade,side=el.dataset.side;r.works[k]=r.works[k]||{};r.works[k][side]=el.value});
+ ["TCN","IRAQ"].forEach(function(n){r.staff[n]={};["출근","결근","기타"].forEach(function(row){r.staff[n][row]=[];for(var i=0;i<7;i++)r.staff[n][row].push(Number(($("s_"+n+"_"+row+"_"+i)||{}).value||0))})});
+ document.querySelectorAll(".labor-row").forEach(function(row){var a=[];row.querySelectorAll("input,select").forEach(function(x){a.push(x.value)});r.labor.push(a)});
+ document.querySelectorAll("[data-water]").forEach(function(x){r.water[x.dataset.water]=x.value});
+ document.querySelectorAll("#equipmentTable tbody tr").forEach(function(tr){var a=[tr.querySelector("th").textContent];tr.querySelectorAll("input").forEach(function(x){a.push(Number(x.value||0))});r.equipment.push(a)});
+ return r;
+}
+function setVal(id,v){var el=$(id);if(el)el.value=v==null?"":v}
+function renderWorkRows(r){
+ var trades=[["(Burj)","Burj",""],["전기","전기","주간"],["전기","전기","야간"],["설비","설비","주간"],["설비","설비","야간"],["정수장","정수장",""]];
+ $("tradeRows").innerHTML=trades.map(function(t,i){var key=t[1]+(t[2]?"-"+t[2]:"");var w=(r.works||{})[key]||{};
+ return '<tr><th>'+esc(t[0])+'</th><td>'+esc(t[2])+'</td><td><textarea data-trade="'+esc(key)+'" data-side="prev">'+esc(w.prev||"")+'</textarea></td><td><textarea data-trade="'+esc(key)+'" data-side="today">'+esc(w.today||"")+'</textarea></td></tr>'}).join("");
+}
+function renderStaff(r){
+ $("staffGrid").innerHTML=["TCN","IRAQ"].map(function(n){return '<div class="staff-card"><h4>'+n+' 출력현황</h4><div class="staff-scroll"><table><thead><tr><th>구분</th>'+STAFF_COLS.map(function(c){return "<th>"+c+"</th>"}).join("")+'<th>합계</th></tr></thead><tbody>'+["출근","결근","기타","합계"].map(function(row){return '<tr><th>'+row+'</th>'+STAFF_COLS.map(function(c,i){var v=(((r.staff||{})[n]||{})[row]||[])[i]||0;return row==="합계"?'<td class="total" data-sum="'+n+'-'+i+'">0</td>':'<td><input type="number" min="0" value="'+Number(v)+'" id="s_'+n+'_'+row+'_'+i+'"></td>'}).join("")+'<td class="total" data-rowtotal="'+n+'-'+row+'">0</td></tr>'}).join("")+'</tbody></table></div></div>'}).join("");
+ $("staffGrid").querySelectorAll("input").forEach(function(x){x.addEventListener("input",staffTotals)});
+ staffTotals();
+}
+function staffTotals(){
+ ["TCN","IRAQ"].forEach(function(n){var grand=0;["출근","결근","기타"].forEach(function(row){var sum=0;for(var i=0;i<7;i++)sum+=Number($("s_"+n+"_"+row+"_"+i).value||0);var td=document.querySelector('[data-rowtotal="'+n+"-"+row+'"]');if(td)td.textContent=sum;if(row==="출근")grand+=sum});
+ for(var i=0;i<7;i++){var z=0;["출근","결근","기타"].forEach(function(row){z+=Number($("s_"+n+"_"+row+"_"+i).value||0)});var td=document.querySelector('[data-sum="'+n+"-"+i+'"]');if(td)td.textContent=z}
+ var total=0;for(var i=0;i<7;i++)total+=Number($("s_"+n+"_출근_"+i).value||0);var all=document.querySelector('[data-rowtotal="'+n+'-합계"]');if(all){var g=0;["출근","결근","기타"].forEach(function(row){for(var j=0;j<7;j++)g+=Number($("s_"+n+"_"+row+"_"+j).value||0)});all.textContent=g;}
+ });
+ var totals={};["출근","결근","기타"].forEach(function(row){totals[row]=0;["TCN","IRAQ"].forEach(function(n){for(var i=0;i<7;i++)totals[row]+=Number($("s_"+n+"_"+row+"_"+i).value||0)})});
+ $("combinedStaffTotal").textContent="TCN + IRAQ 출근 합계: "+totals["출근"]+"명 · 결근: "+totals["결근"]+"명 · 기타: "+totals["기타"]+"명 · 결근 및 기타: "+(totals["결근"]+totals["기타"])+"명";
+}
+function renderLabor(r){
+ var rows=(r.labor&&r.labor.length)?r.labor:[["결근","IRAQI","1명","","",""]];
+ $("laborRows").innerHTML="";rows.forEach(function(a){addLaborRow(a)});
+}
+function addLaborRow(a){
+ a=a||["결근","IRAQI","1명","","",""];
+ var row=document.createElement("div");row.className="labor-row";
+ var selects=[["결근","정기휴무","연차","공휴일","지각","조퇴","전배"],["IRAQI","TCN"],["정수장","Maintenance","전체"],["1명","2명","3명","4명","5명","6명","7명","8명"],REPORT_NAMES];
+ selects.forEach(function(opts,i){var el=document.createElement("select");opts.forEach(function(v){var o=document.createElement("option");o.value=v;o.textContent=v;el.appendChild(o)});el.value=a[i]||opts[0];row.appendChild(el)});
+ var person=row.children[4];person.insertAdjacentHTML("beforebegin","");
+ var manual=document.createElement("input");manual.placeholder="대상자 직접 입력";manual.value=a[5]||"";row.appendChild(manual);
+ var reason=document.createElement("input");reason.placeholder="사유";reason.value=a[6]||"";row.appendChild(reason);
+ var del=document.createElement("button");del.type="button";del.className="btn";del.textContent="삭제";del.onclick=function(){row.remove();reportSave()};row.appendChild(del);
+ row.querySelectorAll("input,select").forEach(function(x){x.addEventListener("change",reportSave);x.addEventListener("input",reportSave)});
+ $("laborRows").appendChild(row);
+}
+var ENGINE_PUMP_KEYS=["현장내우수관로","정수처리장","Workshop","수리의뢰","기타"];
+function calcEnginePumpTotal(){
+ var any=false,sum=0;
+ ENGINE_PUMP_KEYS.forEach(function(k){var el=document.querySelector('[data-water="엔진펌프_'+k+'"]');var raw=el?el.value:"";if(String(raw).trim()!==""){any=true;var n=parseFloat(String(raw).replace(/[^0-9.\-]/g,""));if(isFinite(n))sum+=n}});
+ var total=document.querySelector('[data-water="엔진펌프_합계"]');if(total)total.value=any?sum:"";
+ return sum;
+}
+function renderEnginePump(r){
+ var w=(r&&r.water)||{};
+ ENGINE_PUMP_KEYS.forEach(function(k){var el=document.querySelector('[data-water="엔진펌프_'+k+'"]');if(el){el.value=w["엔진펌프_"+k]==null?"":w["엔진펌프_"+k];el.oninput=calcEnginePumpTotal}});
+ calcEnginePumpTotal();
+}
+function renderWater(r){
+ var fields=[["음용수","예: 141톤/1,000톤"],["생활용수","예: 248톤/7,000톤"],["생수","통/톤"],["ICE","통/톤"],["공업용수","톤"],["합계","톤"],["전일 합계","톤"],["원수","톤"],["Drain water","톤"]];
+ $("waterFields").innerHTML=fields.map(function(f){return '<label>'+f[0]+'<input data-water="'+f[0]+'" placeholder="'+f[1]+'" value="'+esc((r.water||{})[f[0]]||"")+'"></label>'}).join("");
+ $("waterFields").querySelectorAll("input").forEach(function(x){x.addEventListener("input",reportSave)});
+ renderEnginePump(r);
+}
+function renderEquipment(r){
+ var vals=(r.equipment&&r.equipment.length)?r.equipment:EQUIP_DEFAULT;
+ $("equipmentTable").innerHTML="<thead><tr><th>구분</th>"+EQUIP_COLS.map(function(x){return "<th>"+x+"</th>"}).join("")+"<th>합계</th></tr></thead><tbody>"+vals.map(function(a){return "<tr><th>"+esc(a[0])+"</th>"+EQUIP_COLS.map(function(c,i){return '<td><input type="number" min="0" value="'+Number(a[i+1]||0)+'"></td>'}).join("")+'<td class="equip-total">0</td></tr>'}).join("")+"</tbody>";
+ $("equipmentTable").querySelectorAll("input").forEach(function(x){x.addEventListener("input",equipmentTotals)});
+ equipmentTotals();
+}
+function equipmentTotals(){document.querySelectorAll("#equipmentTable tbody tr").forEach(function(tr){var n=0;tr.querySelectorAll("input").forEach(function(x){n+=Number(x.value||0)});tr.querySelector(".equip-total").textContent=n})}
+function loadReport(d){
+ if(sync.url){fetch(sync.url+(sync.url.indexOf("?")<0?"?":"&")+"action=get&t="+Date.now(),{cache:"no-store"}).then(function(x){return x.json()}).then(function(j){if(j&&j.ok&&j.dailyReports&&j.dailyReports[d]){var all=reportRead();if(!all[d]||Date.parse(j.dailyReports[d].updatedAt||0)>Date.parse(all[d].updatedAt||0)){all[d]=j.dailyReports[d];localStorage.setItem(reportKey,JSON.stringify(all));if($("rDate").value===d)loadReport(d)}}}).catch(function(e){console.warn("작업일보 불러오기 실패",e)})}
+ var reportAll=reportRead();
+ var r=reportAll[d]||{date:d,team:"관리재경팀 캠프운영파트",weather:"맑음",high:15,low:4,works:{},staff:{},labor:[],water:{},equipment:EQUIP_DEFAULT};
+ if(!r.water)r.water={};
+ if(!r.water["전일 합계"]){var prior=reportAll[addDays(d,-1)];if(prior&&prior.water)r.water["전일 합계"]=prior.water["합계"]||prior.water["전일 합계"]||"";}
+ setVal("rDate",d);setVal("rTeam",r.team);setVal("rWeather",r.weather||"맑음");setVal("rHigh",r.high);setVal("rLow",r.low);
+ renderWorkRows(r);renderStaff(r);renderLabor(r);renderWater(r);renderEquipment(r);
+}
+function appendWork(key,side,text){var el=document.querySelector('[data-trade="'+key+'"][data-side="'+side+'"]');if(el)el.value+=(el.value?"\n":"")+text;reportSave()}
+function initReport(){
+ setVal("rDate",today());loadReport(today());
+ ["rDate","rTeam","rWeather","rHigh","rLow"].forEach(function(id){$(id).addEventListener("change",function(){if(id==="rDate")loadReport(this.value);else reportSave()})});
+ $("reportPrint").onclick=function(){reportSave();window.print()};
+ $("addLabor").onclick=function(){addLaborRow();reportSave()};
+ $("copyYesterday").onclick=function(){var d=$("rDate").value,prev=addDays(d,-1),old=reportRead()[prev];if(!old){alert("어제 작업일보 저장 자료가 없습니다.");return}Object.keys(old.works||{}).forEach(function(k){var w=old.works[k]||{};appendWork(k,"prev",w.today||"")});reportSave()};
+ $("copyStaff").onclick=function(){var d=addDays($("rDate").value,-1),old=reportRead()[d];if(!old||!old.staff){alert("전일 인원 자료가 없습니다.");return}["TCN","IRAQ"].forEach(function(n){["출근","결근","기타"].forEach(function(row){(old.staff[n][row]||[]).forEach(function(v,i){var el=$("s_"+n+"_"+row+"_"+i);if(el)el.value=v})})});staffTotals();reportSave()};
+ $("reportLoad").onclick=function(){var d=$("rDate").value,prior=addDays(d,-1),todayItems=state.items.filter(function(x){return x.cat==="work"&&!x.deletedAt&&x.date===d}),priorItems=state.items.filter(function(x){return x.cat==="work"&&!x.deletedAt&&x.date===prior});
+ function line(x){var part=x.tags&&x.tags[0]||"기타";return "["+part+"] "+x.title+(x.memo?"\n"+x.memo:"")+" ("+stOf(x.status).label+")"}
+ var map={"전기":"전기","배관":"설비","열원장치":"설비","영선":"설비","부르즈 한화":"Burj","정수장":"정수장"};
+ ["전기","설비","Burj","정수장"].forEach(function(k){var key=k+(k==="전기"||k==="설비"?"-주간":"");var prev=priorItems.filter(function(x){return (map[x.tags&&x.tags[0]]||"")===k}).map(line).join("\n");var now=todayItems.filter(function(x){return (map[x.tags&&x.tags[0]]||"")===k}).map(line).join("\n");if(prev)appendWork(key,"prev",prev);if(now)appendWork(key,"today",now)});
+ alert("일정 불러오기를 완료했습니다. 전일 "+priorItems.length+"건 / 금일 "+todayItems.length+"건을 반영했습니다.");
+ };
+ $("quickTrade").onchange=fillQuickSchedule;fillQuickSchedule();
+ $("addQuick").onclick=function(){var trade=$("quickTrade").value,v=$("quickSchedule").value;if(!v)return;var side=($("quickSide")&&$("quickSide").value)||"주간";var key=(trade==="전기"||trade==="설비")?trade+"-"+side:trade;appendWork(key,"today",v)};
+}
+function fillQuickSchedule(){
+ var trade=$("quickTrade").value,d=toD($("rDate").value),dow=["일요일","월요일","화요일","수요일","목요일","금요일","토요일"][d.getUTCDay()];
+ var dual=trade==="전기"||trade==="설비";if($("quickSideWrap"))$("quickSideWrap").hidden=!dual;
+ var opts=trade==="Burj"?(BURJ_SCHEDULE[dow]||[]):trade==="정수장"?WATER_SCHEDULE:[];
+ $("quickSchedule").innerHTML=opts.map(function(x){return '<option>'+esc(x)+'</option>'}).join("")||'<option value="">해당 스케줄 없음</option>';
+}
+function detailOpen(id){
+ var x=byId(id);if(!x)return;detailId=id;var cat=catOf(x.cat),st=stOf(x.status);
+ $("eventDetailBody").innerHTML='<button class="xclose" type="button" style="float:right" id="detailClose">✕</button><h3 class="'+(st.done?"done":"")+'">'+esc(x.title)+'</h3><p>'+esc(label(x.date))+' · '+esc(DOW[toD(x.date).getUTCDay()])+'요일 · '+esc(timeLabel(x)||"시간 미지정")+'</p>'+(x.completedAt?'<p>완료 날짜: '+esc(x.completedAt)+'</p>':'')+'<p><span class="badge c-'+esc(cat.key)+'">'+esc(cat.label)+'</span> <span class="badge st-badge">'+esc(st.label)+'</span></p><div class="detail-memo">'+esc(x.memo||"메모 없음").replace(/\n/g,"<br>")+'</div><div class="row"><button class="btn pri" id="detailToggle">'+(st.done?"미완료로 표시":"완료로 표시")+'</button><button class="btn" id="detailEdit">✏️ 수정</button><button class="btn" id="detailDelete">🗑 삭제</button></div>';
+ $("eventDetail").showModal();
+ $("detailClose").onclick=function(){$("eventDetail").close()};
+ $("detailToggle").onclick=function(){x.status=x.status==="done"?"todo":"done";if(x.status==="done")x.completedAt=today();else delete x.completedAt;x.updatedAt=isoNow();persist();render();detailOpen(id)};
+ $("detailEdit").onclick=function(){$("eventDetail").close();editId=x.id;$("fTitle").value=x.title;$("fCat").value=x.cat;fillFormClass(x);$("fSt").value=x.status;$("fSD").value=rangeStart(x);$("fED").value=rangeEnd(x);$("fS").value=x.start||"";$("fE").value=x.end||"";$("fMemo").value=x.memo||"";$("fSubmit").textContent="수정 저장";$("fCancel").hidden=false;$("form").scrollIntoView({behavior:"smooth",block:"center"});};
+ $("detailDelete").onclick=function(){if(confirm("이 일정을 삭제할까요?")){x.deletedAt=isoNow();x.updatedAt=isoNow();persist();$("eventDetail").close();render()}};
+}
+function calendarEvents(d){return itemsOn(d).filter(vis).sort(function(a,b){return (a.start||"").localeCompare(b.start||"")})}
+function renderCalendarExtended(){
+ var c=toD(cursor),base=fmt(c),h="",start,end;
+ $("calGrid").className="";
+ if(calMode==="year"){
+  $("calTitle").textContent=c.getUTCFullYear()+"년";
+  h='<div class="year-grid">';
+  for(var m=0;m<12;m++){h+='<div class="year-month"><b>'+(m+1)+'월</b><div class="mini-days">';for(var day=1;day<=new Date(Date.UTC(c.getUTCFullYear(),m+1,0)).getUTCDate();day++){var d=fmt(new Date(Date.UTC(c.getUTCFullYear(),m,day)));h+='<button data-d="'+d+'" class="mini-day'+(d===sel?" sel":"")+'">'+day+'</button>'}h+='</div></div>'}h+='</div>';
+ }else if(calMode==="day"){
+  $("calTitle").textContent=label(sel);
+  var ev=calendarEvents(sel);h='<button class="day today" type="button">'+label(sel)+" · "+DOW[toD(sel).getUTCDay()]+"요일</button><div class=\"all-day\"><b>종일 일정</b>"+ev.filter(function(x){return !x.start}).map(function(x){return '<button class="ev-chip'+(x.status==="done"?" done":"")+'" data-id="'+x.id+'">'+esc(x.title)+'</button>'}).join("")+'</div>';
+  for(var hr=0;hr<24;hr++){var hh=("0"+hr).slice(-2);h+='<div class="timeline"><div class="hour">'+hh+':00</div><div class="slot">'+ev.filter(function(x){return x.start&&x.start.slice(0,2)===hh}).map(function(x){return '<button class="ev-chip'+(x.status==="done"?" done":"")+'" data-id="'+x.id+'">'+esc(x.start+" "+x.title)+'</button>'}).join("")+'</div></div>'}
+  $("calGrid").className="day-view";
+ }else if(calMode==="week"){
+  start=addDays(sel,-toD(sel).getUTCDay());$("calTitle").textContent=label(start)+" ~ "+label(addDays(start,6));
+  h="";for(var i=0;i<7;i++){var d=addDays(start,i);h+='<div class="week-col"><button class="day" data-d="'+d+'">'+DOW[i]+" "+toD(d).getUTCDate()+'</button>'+calendarEvents(d).map(function(x){return '<span class="ev-chip '+(x.status==="done"?"done":"")+'" data-id="'+esc(x.id)+'">'+esc((x.start?x.start+" ":"")+x.title)+'</span>'}).join("")+'</div>'}$("calGrid").className="week-view";
+ }else{
+  var first=fmt(new Date(Date.UTC(c.getUTCFullYear(),c.getUTCMonth(),1)));start=addDays(first,-toD(first).getUTCDay());var last=fmt(new Date(Date.UTC(c.getUTCFullYear(),c.getUTCMonth()+1,0)));end=addDays(last,6-toD(last).getUTCDay());
+  $("calTitle").textContent=c.getUTCFullYear()+"년 "+(c.getUTCMonth()+1)+"월";h=DOW.map(function(x){return '<div class="dow">'+x+'</div>'}).join("");
+  for(var d=start;d<=end;d=addDays(d,1)){var xdate=toD(d),off=xdate.getUTCMonth()!==c.getUTCMonth();h+='<button class="day'+(off?" off":"")+(d===today()?" today":"")+(d===sel?" sel":"")+'" data-d="'+d+'"><span>'+xdate.getUTCDate()+'</span>'+calendarEvents(d).slice(0,4).map(function(x){var cc=catOf(x.cat);return '<span class="ev-chip '+(x.status==="done"?"done":"")+'" style="--ev:'+cc.color+'" data-id="'+esc(x.id)+'">'+esc((x.start?x.start+" ":"")+x.title)+'</span>'}).join("")+'</button>'}
+  $("calGrid").className="month-rich";
+ }
+ $("calGrid").innerHTML=h;
+}
+function syncCalViews(){render();loadJournalField();}
+function switchCal(m){calMode=m;mode=m==="week"?"week":"month";syncCalViews();document.querySelectorAll(".cal-mode").forEach(function(b){b.classList.toggle("on",b.dataset.mode===m)})}
+var oldRenderCal=renderCal;
+renderCal=function(){renderCalendarExtended()};
+$("fWorkType").addEventListener("change",function(){updatePartUi()});
+/* add mode selector without removing legacy mode button */
+var modeBar=document.createElement("div");modeBar.className="cal-modes";
+["day","week","month","year"].forEach(function(m){var b=document.createElement("button");b.type="button";b.className="btn cal-mode";b.dataset.mode=m;b.textContent={day:"일",week:"주",month:"월",year:"년"}[m];b.onclick=function(){switchCal(m)};modeBar.appendChild(b)});
+$("modeBtn").replaceWith(modeBar);
+document.querySelectorAll(".cal-mode").forEach(function(b){b.classList.toggle("on",b.dataset.mode===calMode)});
+$("calGrid").addEventListener("click",function(e){var ev=e.target.closest("[data-id]");if(ev){e.stopPropagation();detailOpen(ev.dataset.id);return}var day=e.target.closest("[data-d]");if(day){var d=day.dataset.d;if(calMode==="year"){cursor=d;sel=d;switchCal("month")}else if(calMode==="day"){selectDate(d)}else{selectDate(d);openQuickAdd(d)}}});
+$("prev").onclick=function(){var d=toD(cursor),n=calMode==="day"?1:calMode==="week"?7:0;if(n)cursor=addDays(cursor,-n);else cursor=fmt(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-(calMode==="month"?1:12),1)));sel=cursor;syncCalViews()};
+$("next").onclick=function(){var d=toD(cursor),n=calMode==="day"?1:calMode==="week"?7:0;if(n)cursor=addDays(cursor,n);else cursor=fmt(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+(calMode==="month"?1:12),1)));sel=cursor;syncCalViews()};
+$("todayBtn").onclick=function(){sel=cursor=today();syncCalViews()};
+$("extraNav").addEventListener("click",function(e){var b=e.target.closest("[data-page]");if(!b)return;var report=b.dataset.page==="report";document.body.classList.toggle("report-mode",report);$("reportPage").hidden=!report;document.querySelectorAll("#extraNav button").forEach(function(x){x.classList.toggle("on",x===b)});if(report){loadReport($("rDate").value||today())}else{syncCalViews()}});
+$("rDate").addEventListener("change",fillQuickSchedule);
+function reportSaveDebounced(){reportSave()}
+document.addEventListener("input",function(e){if(e.target.closest("#reportSheet")&&e.target.id!=="rDate")reportSaveDebounced()});
+initReport();
+
+
+var quickDate=today();
+function openQuickAdd(d){
+ quickDate=d;$("quickDateLabel").textContent=label(d)+" · "+DOW[toD(d).getUTCDay()]+"요일";
+ $("qTitle").value="";$("qCat").value="work";$("qWorkType").value="현장";$("qStart").value="";$("qEnd").value="";$("qMemo").value="";
+ $("qPart").innerHTML=WORK_PARTS.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>'}).join("");
+ $("qWorkTypeWrap").hidden=false;$("qPartWrap").hidden=false;$("quickAddDlg").showModal();$("qTitle").focus();
+}
+$("qCat").addEventListener("change",function(){var w=this.value==="work";$("qWorkTypeWrap").hidden=!w;$("qPartWrap").hidden=!w||$("qWorkType").value==="서류";$("qPart").innerHTML=WORK_PARTS.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>'}).join("")});
+$("qWorkType").addEventListener("change",function(){$("qPartWrap").hidden=this.value==="서류"});
+$("quickClose").onclick=$("quickCancel").onclick=function(){$("quickAddDlg").close()};
+$("quickAddForm").addEventListener("submit",function(e){
+ e.preventDefault();var title=$("qTitle").value.trim();if(!title)return;
+ var cat=$("qCat").value,tag="";
+ if(cat==="work")tag=$("qWorkType").value==="서류"?WORK_DOC:($("qPart").value||"");
+ var o=newItem({date:quickDate,startDate:quickDate,endDate:quickDate,title:title,cat:cat,status:"todo",start:$("qStart").value,end:$("qEnd").value,memo:$("qMemo").value,tags:tag?[tag]:[]});
+ state.items.push(o);persist();sel=cursor=quickDate;render();$("quickAddDlg").close();
+});
+
 init();
 })();
 </script>
