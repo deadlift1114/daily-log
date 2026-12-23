@@ -948,13 +948,8 @@ function newItem(o){
   return Object.assign({id:uid(),createdAt:now,updatedAt:now,deletedAt:null,links:[],source:CONFIG.source,tags:[],carriedFrom:null,carriedTo:null},o);
 }
 function seed(){
-  var t=today();
-  return [
-    newItem({date:t,title:"주간 현장 점검 보고",cat:"work",status:"doing",start:"09:00",end:"11:00",memo:"설비 점검 결과 정리 후 보고"}),
-    newItem({date:t,title:"가족 영상통화",cat:"pers",status:"todo",start:"20:00",end:"20:30",memo:""}),
-    newItem({date:t,title:"현황일지 웹페이지 기능 개선",cat:"dev",status:"todo",start:"",end:"",memo:"월간 캘린더 UI 다듬기"}),
-    newItem({date:t,title:"자재 재고 엑셀 정리",cat:"work",status:"done",start:"07:30",end:"08:30",memo:"완료 후 공유 폴더 업로드"})
-  ];
+  /* 샘플 일정 자동 재등장 제거 — 최초 빈 상태에서도 예시 데이터를 만들지 않는다 */
+  return [];
 }
 
 /* ============ 카테고리 기반 CSS / UI 생성 ============ */
@@ -1406,7 +1401,7 @@ function init(){
     }
     var fresh=!r.corrupt.length&&!r.data&&!r.legacy;
     if(data){state.items=data.items;state.journals=data.journals;if(data.skipped)notify("형식 오류 "+data.skipped+"건은 제외되었습니다.")}
-    else if(fresh&&!sync.url){state.items=seed();needSave=true}   /* 최초 1회 예시 — 시트 연결 전에만 */
+    else if(fresh&&!sync.url){state.items=seed();needSave=true}   /* seed()는 빈 배열 반환 — 샘플 0건 */
     if(needSave)persist();
     cancelEdit();render();loadJournalField();resetFixedForm();
     if(!sync.url)return;
