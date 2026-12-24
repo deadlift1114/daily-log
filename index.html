@@ -245,7 +245,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
     <form class="add" id="form" autocomplete="off">
       <div class="f-title"><label class="s" for="fTitle">제목</label><input id="fTitle" required maxlength="120" placeholder="할 일 제목"></div>
       <div class="f-cat"><label class="s" for="fCat">카테고리</label><select id="fCat"></select></div>
-      <div class="f-part" id="fWorkTypeWrap" hidden><label class="s" for="fWorkType">구분 (직장 업무)</label><select id="fWorkType"><option value="현장">현장</option><option value="서류">서류</option></select></div>
+      <div class="f-part" id="fWorkTypeWrap" hidden><label class="s" for="fWorkType">구분 (직장업무)</label><select id="fWorkType"><option value="현장">현장</option><option value="서류">서류</option></select></div>
       <div class="f-part" id="fPartWrap" hidden><label class="s" for="fPart">파트 (현장)</label><select id="fPart"></select></div>
       <div class="f-st"><label class="s" for="fSt">상태</label><select id="fSt"></select></div>
       <div class="f-date"><label class="s" for="fSD">시작 날짜</label><input type="date" id="fSD"></div>
@@ -481,7 +481,7 @@ h3.done{text-decoration:line-through;opacity:.65}
  <p id="quickDateLabel"></p>
  <form id="quickAddForm" autocomplete="off">
   <div class="fld"><label>제목</label><input id="qTitle" required maxlength="120"></div>
-  <div class="row"><div class="fld" style="flex:1"><label>카테고리</label><select id="qCat"><option value="work">직장 업무</option><option value="pers">개인 업무</option><option value="dev">개인 개발</option></select></div><div class="fld" style="flex:1" id="qWorkTypeWrap"><label>구분 (직장 업무)</label><select id="qWorkType"><option value="현장">현장</option><option value="서류">서류</option></select></div><div class="fld" style="flex:1" id="qPartWrap"><label>현장 파트</label><select id="qPart"></select></div></div>
+  <div class="row"><div class="fld" style="flex:1"><label>카테고리</label><select id="qCat"><option value="work">직장업무</option><option value="pers">개인업무</option><option value="dev">개인 개발</option><option value="dinner">회식</option></select></div><div class="fld" style="flex:1" id="qWorkTypeWrap"><label>구분 (직장업무)</label><select id="qWorkType"><option value="현장">현장</option><option value="서류">서류</option></select></div><div class="fld" style="flex:1" id="qPartWrap"><label>현장 파트</label><select id="qPart"></select></div></div>
   <div class="row"><div class="fld" style="flex:1"><label>시작 시간</label><input id="qStart" type="time"></div><div class="fld" style="flex:1"><label>종료 시간</label><input id="qEnd" type="time"></div></div>
   <div class="fld"><label>상세 메모</label><textarea id="qMemo" rows="4"></textarea></div>
   <div class="row"><button class="btn pri" type="submit">일정 저장</button><button class="btn" type="button" id="quickCancel">취소</button></div>
@@ -509,7 +509,7 @@ h3.done{text-decoration:line-through;opacity:.65}
   <div class="msg">고정 업무(반복 일정)는 기존 일정 JSON의 links 메타데이터에 저장됩니다. 문자·전화는 실제 발송이 아니라 비서 연동용 메모 플래그입니다. 고정 업무는 달력에 자동으로 등록·이월되지 않으며, 이 관리 목록과 오늘의 알림 배너로만 확인합니다.</div>
   <div class="fld"><label class="s" for="fxTitle">업무 제목</label><input id="fxTitle" maxlength="120" placeholder="예: 월간 설비 점검 보고"></div>
   <div class="row">
-    <div class="fld" style="flex:1"><label class="s" for="fxCat">카테고리</label><select id="fxCat"><option value="work">직장 업무</option><option value="pers">개인 업무</option></select></div>
+    <div class="fld" style="flex:1"><label class="s" for="fxCat">카테고리</label><select id="fxCat"><option value="work">직장업무</option><option value="pers">개인업무</option><option value="dev">개인 개발</option><option value="dinner">회식</option></select></div>
     <div class="fld" style="flex:1"><label class="s" for="fxPart">파트 / 하위 분류</label><select id="fxPart"></select></div>
   </div>
   <div class="fld"><label class="s" for="fxCycle">반복 주기</label><select id="fxCycle"><option value="weekly">매주 요일</option><option value="monthly">매월 N일</option><option value="yearly">매년 날짜</option></select></div>
@@ -557,14 +557,27 @@ var CONFIG={
   source:"daily-log"
 };
 var CATEGORIES=[
-  {key:"work",label:"직장 업무",color:"#f37321",colorDark:"#f37321"},
-  {key:"pers",label:"개인 업무",color:"#1d4ed8",colorDark:"#6b9bff"},
-  {key:"dev", label:"개인 개발",color:"#15803d",colorDark:"#3fbf6a"}
+  {key:"work",label:"직장업무",color:"#f37321",colorDark:"#f37321"},
+  {key:"pers",label:"개인업무",color:"#1d4ed8",colorDark:"#6b9bff"},
+  {key:"dev", label:"개인 개발",color:"#15803d",colorDark:"#3fbf6a"},
+  {key:"dinner",label:"회식",color:"#9333ea",colorDark:"#c084fc"}
   /* 예: {key:"water",label:"정수장",color:"#0e7490",colorDark:"#22d3ee"} */
 ];
+/* 구버전 저장값(라벨·한글 카테고리명) 호환 매핑 — 키(work/pers/dev/dinner)는 그대로 유지 */
+var CAT_ALIASES={
+  "직장 업무":"work","직장업무":"work","직장":"work",
+  "개인 업무":"pers","개인업무":"pers","개인":"pers",
+  "개인 개발":"dev","개인개발":"dev","개발":"dev",
+  "회식":"dinner"
+};
+function canonCat(k){
+  k=String(k==null?"":k).trim();
+  for(var i=0;i<CATEGORIES.length;i++)if(CATEGORIES[i].key===k)return k;
+  return CAT_ALIASES[k]||CATEGORIES[0].key;
+}
 /* 직장 업무 파트: 새 필드 없이 항목의 tags 배열 첫 번째 값으로 저장 (Code.gs 호환) */
-var WORK_PARTS=["전기","배관","열원장치","영선","부르즈 한화","정수장"];
-var PERSONAL_PARTS=["개인 업무"];
+var WORK_PARTS=["전기","배관","열원장치","영선","부르즈 한화","정수장","기타"];
+var PERSONAL_PARTS=["개인업무"];
 var WORK_TYPES=["현장","서류"];
 var WORK_DOC="서류";
 var STATUSES=[
@@ -804,7 +817,7 @@ function validDate(s){
 }
 function validTime(s){return typeof s==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(s)}
 function validTs(s){return typeof s==="string"&&s.length<=40&&!isNaN(Date.parse(s))}
-function catOf(k){for(var i=0;i<CATEGORIES.length;i++)if(CATEGORIES[i].key===k)return CATEGORIES[i];return CATEGORIES[0]}
+function catOf(k){var ck=canonCat(k);for(var i=0;i<CATEGORIES.length;i++)if(CATEGORIES[i].key===ck)return CATEGORIES[i];return CATEGORIES[0]}
 function stIdx(k){for(var i=0;i<STATUSES.length;i++)if(STATUSES[i].key===k)return i;return 0}
 function stOf(k){return STATUSES[stIdx(k)]}
 function str(v,max){return typeof v==="string"?v.slice(0,max):""}
@@ -816,8 +829,7 @@ function normItem(r,legacy){
   var title=str(r.title,120).trim();if(!title)return null;
   var now=isoNow();
   var id=(typeof r.id==="string"&&/^[A-Za-z0-9_-]{1,64}$/.test(r.id))?r.id:uid();
-  var cat=CATEGORIES[0].key;
-  for(var i=0;i<CATEGORIES.length;i++)if(CATEGORIES[i].key===r.cat){cat=r.cat;break}
+  var cat=canonCat(r.cat);
   var status=STATUSES[0].key;
   var sv=r.status!=null?r.status:r.st;
   if(typeof sv==="number"&&sv>=0&&sv<STATUSES.length&&Math.floor(sv)===sv)status=STATUSES[sv].key;
@@ -928,7 +940,7 @@ function workSubLabel(x){
   return "";
 }
 function partFilterOn(){return filter==="work"}
-function personalPartOf(x){return x&&x.cat==="pers"?"개인 업무":""}
+function personalPartOf(x){return x&&x.cat==="pers"?"개인업무":""}
 function personalFilterOn(){return filter==="pers"}
 function vis(x){
   if(!(filter==="all"||x.cat===filter))return false;
@@ -967,6 +979,8 @@ function buildStatic(){
   $("tabs").innerHTML='<button class="tab on" data-c="all">전체</button>'
     +CATEGORIES.map(function(c){return '<button class="tab" data-c="'+esc(c.key)+'">'+esc(c.label)+'</button>'}).join("");
   $("fCat").innerHTML=CATEGORIES.map(function(c){return '<option value="'+esc(c.key)+'">'+esc(c.label)+'</option>'}).join("");
+  $("qCat").innerHTML=CATEGORIES.map(function(c){return '<option value="'+esc(c.key)+'">'+esc(c.label)+'</option>'}).join("");
+  $("fxCat").innerHTML=CATEGORIES.map(function(c){return '<option value="'+esc(c.key)+'">'+esc(c.label)+'</option>'}).join("");
   updatePartUi();
   $("fSt").innerHTML=STATUSES.map(function(s){return '<option value="'+esc(s.key)+'">'+esc(s.label)+'</option>'}).join("");
   var n=1+STATUSES.length;
@@ -1205,7 +1219,7 @@ $("list").addEventListener("click",function(e){
 /* ============ 고정 업무 (달력 자동 등록 없음: 관리 모달 + 알림 배너만 유지) ============ */
 function fixedPayload(tags){var raw=(tags||[]).filter(function(t){return t.indexOf("fx:")===0}).map(function(t){return t.slice(3)}).join("");try{return JSON.parse(decodeURIComponent(raw))}catch(e){return null}}
 function fixedTags(meta){var enc=encodeURIComponent(JSON.stringify(meta)),out=["__fixed_template__"];for(var i=0;i<enc.length;i+=36)out.push("fx:"+enc.slice(i,i+36));return out.slice(0,20)}
-function fixedTemplates(){return alive().filter(isFixedMeta).map(function(x){return fixedPayload(x.tags)}).filter(function(f){return f&&f.title&&f.cycle})}
+function fixedTemplates(){return alive().filter(isFixedMeta).map(function(x){return fixedPayload(x.tags)}).filter(function(f){return f&&f.title&&f.cycle}).map(function(f){f.cat=canonCat(f.cat);return f})}
 function saveFixedTemplate(f){
   var existing=alive().filter(function(x){return isFixedMeta(x)&&x.links.some(function(l){return l.system==="daily-log-fixed"&&l.id===f.id})})[0];
   var meta={id:f.id,title:f.title,cat:f.cat,part:f.part||"",cycle:f.cycle,dow:f.dow,day:f.day,date:f.date,alert:f.alert,sms:!!f.sms,call:!!f.call,updatedAt:isoNow()};
@@ -1222,7 +1236,7 @@ function renderFixedManager(){
   var fs=fixedTemplates();$("fxList").innerHTML=fs.length?fs.map(function(f){return '<div style="padding:7px 0;border-bottom:1px solid var(--bd)"><b>'+esc(f.title)+'</b> · '+esc(f.cycle==="weekly"?"매주 "+DOW[Number(f.dow)]:f.cycle==="monthly"?"매월 "+f.day+"일":"매년 "+f.date.slice(5))+' · '+(f.alert==="1"?"1일 전":"당일")+(f.sms?" · 문자":"")+(f.call?" · 전화":"")+' <button class="btn" data-fx-edit="'+esc(f.id)+'">수정</button> <button class="btn" data-fx-del="'+esc(f.id)+'">삭제</button></div>'}).join(""):'등록된 고정 업무가 없습니다.';
 }
 function resetFixedForm(){fixedEditId=null;$("fxTitle").value="";$("fxCat").value="work";fillFixedParts();$("fxCycle").value="weekly";$("fxDow").value="1";$("fxDay").value="1";$("fxDate").value=today();$("fxAlert").value="0";$("fxSms").checked=false;$("fxCall").checked=false;toggleFixedCycle()}
-function fillFixedParts(){var cat=$("fxCat").value,opts=cat==="work"?WORK_PARTS:PERSONAL_PARTS;$("fxPart").innerHTML='<option value="">선택 안 함</option>'+opts.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>'}).join("")}
+function fillFixedParts(){var cat=canonCat($("fxCat").value),opts=cat==="work"?WORK_PARTS:cat==="pers"?PERSONAL_PARTS:[];$("fxPart").innerHTML='<option value="">선택 안 함</option>'+opts.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>'}).join("")}
 function toggleFixedCycle(){var c=$("fxCycle").value;$("fxWeekly").hidden=c!=="weekly";$("fxMonthly").hidden=c!=="monthly";$("fxYearly").hidden=c!=="yearly"}
 $("fixedManageBtn").onclick=function(){renderFixedManager();if($("fixedDlg").showModal)$("fixedDlg").showModal();else $("fixedDlg").setAttribute("open","")};
 $("fixedClose").onclick=function(){if($("fixedDlg").close)$("fixedDlg").close();else $("fixedDlg").removeAttribute("open")};
