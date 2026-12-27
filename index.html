@@ -191,6 +191,17 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .sb-acts{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
 .sb-acts .btn{padding:2px 8px;font-size:11.5px}
 .sb-empty{color:var(--mu);font-size:12.5px;text-align:center;padding:12px 4px}
+/* 예정 / 진행 중 / 완료 각 창 독립 숫자 페이지네이션 (페이지당 5개) */
+.sb-pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;margin:8px 0 2px;min-width:0}
+.sb-pager .pg-btn{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 8px;border:1px solid var(--bd);border-radius:8px;background:var(--cardFlat);color:var(--tx);font:700 12px/1 -apple-system,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-variant-numeric:tabular-nums;line-height:1;cursor:pointer}
+.sb-pager .pg-btn:hover:not(:disabled):not(.on){border-color:var(--brand);color:var(--brand)}
+.sb-pager .pg-btn:focus-visible{outline:2px solid rgba(243,115,33,.45);outline-offset:1px}
+.sb-pager .pg-btn.on{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 2px 6px rgba(243,115,33,.25);cursor:default}
+.sb-pager .pg-btn:disabled{opacity:.38;cursor:not-allowed}
+.sb-pager .pg-gap{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:28px;color:var(--mu);font-size:12px;font-weight:700;user-select:none}
+.sb-item.pg-off{display:none}
+@media(max-width:640px){.sb-pager .pg-btn{min-width:30px;height:30px;padding:0 7px;font-size:12.5px;border-radius:9px}.sb-pager .pg-gap{height:30px}}
+@media print{.sb-pager{display:none!important}.sb-item.pg-off{display:block!important}}
 @media(max-width:820px){.sb-cols{grid-template-columns:1fr}}
 </style>
 <style id="catStyle"></style>
@@ -1054,6 +1065,28 @@ function renderList(){
 /* ============ 예정 / 진행 중 / 완료 리스트 창 ============ */
 var SB_LABEL={todo:"🕒 예정",doing:"▶ 진행 중",done:"✅ 완료"};
 var SB_TO={todo:"예정",doing:"▶ 진행 중",done:"✓ 완료"};
+var LIST_PAGE_SIZE=5;                       /* 예정 / 진행 중 / 완료 리스트 창 페이지당 항목 수 */
+var sbPage={todo:1,doing:1,done:1};         /* 세 창이 각자 독립적으로 유지하는 페이지 번호 */
+function sbResetPages(){sbPage.todo=1;sbPage.doing=1;sbPage.done=1}
+function sbPageNums(cur,pages){
+  if(pages<=6){var a=[];for(var i=1;i<=pages;i++)a.push(i);return a}
+  var set={1:1};set[pages]=1;
+  for(var j=cur-1;j<=cur+1;j++){if(j>=1&&j<=pages)set[j]=1}
+  var arr=Object.keys(set).map(Number).sort(function(x,y){return x-y}),out=[],prev=0;
+  arr.forEach(function(n){if(prev&&n-prev>1)out.push(0);out.push(n);prev=n});
+  return out;
+}
+function sbPagerHtml(key,total,page,pages){
+  if(total<=LIST_PAGE_SIZE||pages<=1)return "";          /* 1페이지뿐이면 깔끔하게 숨김 */
+  var h='<div class="pager sb-pager no-print" data-pager="'+esc(key)+'" role="navigation" aria-label="'+esc(SB_LABEL[key]||key)+' 목록 페이지">';
+  h+='<button type="button" class="pg-btn" data-pg-go="prev" aria-label="이전 페이지"'+(page<=1?" disabled":"")+'>‹</button>';
+  sbPageNums(page,pages).forEach(function(n){
+    if(!n)h+='<span class="pg-gap" aria-hidden="true">…</span>';
+    else h+='<button type="button" class="pg-btn'+(n===page?" on":"")+'" data-pg-n="'+n+'"'+(n===page?' aria-current="page"':"")+' aria-label="'+n+'페이지">'+n+'</button>';
+  });
+  h+='<button type="button" class="pg-btn" data-pg-go="next" aria-label="다음 페이지"'+(page>=pages?" disabled":"")+'>›</button></div>';
+  return h;
+}
 function dateDow(d){var x=toD(d);return d+" ("+DOW[x.getUTCDay()]+")"}
 function sbItems(status){
   var arr=poolItems().filter(function(x){return x.status===status});
@@ -1072,18 +1105,24 @@ function renderStatusBoard(){
   $("sbCols").className="sb-cols"+(sbTab==="all"?"":" single");
   $("sbCols").innerHTML=STATUSES.map(function(s){
     var hidden=sbTab!=="all"&&sbTab!==s.key,arr=sbItems(s.key);
-    var body=arr.length?arr.map(function(x){
-      var cat=catOf(x.cat),tm=timeLabel(x);
+    var pages=Math.max(1,Math.ceil(arr.length/LIST_PAGE_SIZE));
+    var page=sbPage[s.key]||1;
+    if(page<1)page=1;if(page>pages)page=pages;      /* 필터·상태 이동·삭제로 범위를 넘으면 유효 페이지로 자동 보정 */
+    sbPage[s.key]=page;
+    var from=(page-1)*LIST_PAGE_SIZE,to=from+LIST_PAGE_SIZE;
+    /* 현재 페이지 밖 항목은 .pg-off로 숨기되 DOM에 남겨 둔다 → 인쇄(@media print)에서는 전체 항목이 그대로 출력 */
+    var body=arr.length?arr.map(function(x,i){
+      var cat=catOf(x.cat),tm=timeLabel(x),off=(i<from||i>=to);
       var stBtns=STATUSES.filter(function(o){return o.key!==x.status}).map(function(o){
         return '<button type="button" class="btn" data-sa="st:'+esc(o.key)+'">'+esc(SB_TO[o.key])+'</button>';
       }).join("");
-      return '<div class="sb-item c-'+esc(cat.key)+(x.status==="done"?" done":"")+'" data-id="'+esc(x.id)+'">'
+      return '<div class="sb-item c-'+esc(cat.key)+(x.status==="done"?" done":"")+(off?" pg-off":"")+'" data-id="'+esc(x.id)+'">'
         +'<div class="sb-meta"><span class="sb-date">'+esc(dateDow(x.date))+'</span><span class="badge">'+esc(cat.label)+'</span>'+(workSubLabel(x)?'<span class="badge pt">['+esc(workSubLabel(x))+']</span>':"")+(tm?'<span class="tm">'+esc(tm)+'</span>':"")+'</div>'
         +'<div class="sb-title">'+esc(x.title)+'</div>'
         +(x.memo?'<div class="memo">'+esc(x.memo)+'</div>':"")
         +'<div class="sb-acts">'+stBtns+'<button type="button" class="btn" data-sa="edit">수정</button><button type="button" class="btn" data-sa="del">삭제</button></div></div>';
     }).join(""):'<div class="sb-empty">'+esc(s.label)+' 일정이 없습니다.</div>';
-    return '<div class="sb-col" data-sb-col="'+esc(s.key)+'"'+(hidden?' hidden':'')+'><h4>'+esc(SB_LABEL[s.key]||s.label)+' <span class="sb-cnt">'+arr.length+'</span></h4>'+body+'</div>';
+    return '<div class="sb-col" data-sb-col="'+esc(s.key)+'"'+(hidden?' hidden':'')+'><h4>'+esc(SB_LABEL[s.key]||s.label)+' <span class="sb-cnt">'+arr.length+'</span></h4>'+body+sbPagerHtml(s.key,arr.length,page,pages)+'</div>';
   }).join("");
 }
 function openStatusBoard(key){
@@ -1162,6 +1201,7 @@ $("tabs").addEventListener("click",function(e){
   var b=e.target.closest(".tab");if(!b)return;
   filter=b.dataset.c;
   if(!partFilterOn()){workTypeFilter="all";partFilter="all";}if(!personalFilterOn())personalFilter="all";
+  sbResetPages();
   [].forEach.call(document.querySelectorAll(".tab"),function(t){t.classList.toggle("on",t===b)});
   render();      /* 일지 입력란은 건드리지 않음 */
 });
@@ -1175,9 +1215,9 @@ $("next").onclick=function(){shift(1)};
 $("todayBtn").onclick=function(){selectDate(today())};
 $("modeBtn").onclick=function(){mode=mode==="month"?"week":"month";cursor=sel;renderCal()};
 $("fCat").addEventListener("change",updatePartUi);
-$("workTypeBar").addEventListener("click",function(e){var b=e.target.closest(".pchip");if(!b)return;workTypeFilter=b.dataset.wt;if(workTypeFilter!=="현장")partFilter="all";render()});
-$("partBar").addEventListener("click",function(e){var b=e.target.closest(".pchip");if(!b)return;partFilter=b.dataset.p;render()});
-$("persBar").addEventListener("click",function(e){var b=e.target.closest(".pchip");if(!b)return;personalFilter=b.dataset.pp;render()});
+$("workTypeBar").addEventListener("click",function(e){var b=e.target.closest(".pchip");if(!b)return;workTypeFilter=b.dataset.wt;if(workTypeFilter!=="현장")partFilter="all";sbResetPages();render()});
+$("partBar").addEventListener("click",function(e){var b=e.target.closest(".pchip");if(!b)return;partFilter=b.dataset.p;sbResetPages();render()});
+$("persBar").addEventListener("click",function(e){var b=e.target.closest(".pchip");if(!b)return;personalFilter=b.dataset.pp;sbResetPages();render()});
 $("fS").addEventListener("input",checkTimes);$("fE").addEventListener("input",checkTimes);$("fSD").addEventListener("change",function(){if(!$ ("fED").value||$("fED").value<this.value)$("fED").value=this.value;checkTimes()});$("fED").addEventListener("change",checkTimes);
 $("fCancel").onclick=cancelEdit;
 
@@ -1765,6 +1805,15 @@ $("sbCols").addEventListener("click",function(e){
     if(!confirm("이 항목을 삭제할까요?"))return;
     it.deletedAt=isoNow();it.updatedAt=isoNow();if(editId===it.id)cancelEdit();persist();render();
   }
+});
+/* 리스트 창 숫자 페이지네이션: 누른 창(예정/진행 중/완료)의 페이지 번호만 바꾼다 */
+$("sbCols").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-pg-n],button[data-pg-go]");if(!b||b.disabled)return;
+  var box=b.closest("[data-pager]");if(!box)return;
+  var key=box.getAttribute("data-pager"),cur=sbPage[key]||1,n=b.getAttribute("data-pg-n");
+  if(n)cur=parseInt(n,10)||1;else cur+=(b.getAttribute("data-pg-go")==="prev"?-1:1);
+  if(cur<1)cur=1;
+  sbPage[key]=cur;renderStatusBoard();
 });
 /* 시트 자동 재연결: 온라인 복귀·화면 복귀 시 저장된 주소로 즉시 다시 연결 */
 window.addEventListener("online",function(){if(!sync.url)return;if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}reconnectDelay=15000;reconnectNow()});
