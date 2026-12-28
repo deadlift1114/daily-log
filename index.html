@@ -293,6 +293,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
   <button class="btn" id="copyYesterday">전일 ← 어제 금일작업 복사</button>
   <button class="btn" id="copyStaff">전일 인원 복사</button>
   <button class="btn" id="addLabor">＋ 특기사항 행 추가</button>
+  <button class="btn" id="rosterBtn" type="button">👥 명단 관리</button>
   <button class="btn pri" id="reportPrint">🖨️ 작업일보 인쇄 / PDF</button>
  </div>
  <div class="r-sub no-print report-quick">
@@ -327,7 +328,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 <tr style="height:18.75pt"><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">출근</td><td colspan="2" style="font-size:11pt;text-align:left;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_TCN_출근_0" aria-label="TCN 출근 0"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_TCN_출근_1" aria-label="TCN 출근 1"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_TCN_출근_2" aria-label="TCN 출근 2"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_TCN_출근_3" aria-label="TCN 출근 3"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_TCN_출근_4" aria-label="TCN 출근 4"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_TCN_출근_5" aria-label="TCN 출근 5"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_TCN_출근_6" aria-label="TCN 출근 6"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><span class="drv" data-rowtotal="TCN-출근">0</span></td><td colspan="4" class="gap"></td></tr>
 <tr style="height:18.75pt"><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">결근</td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_TCN_결근_0" aria-label="TCN 결근 0"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_TCN_결근_1" aria-label="TCN 결근 1"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_TCN_결근_2" aria-label="TCN 결근 2"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_TCN_결근_3" aria-label="TCN 결근 3"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_TCN_결근_4" aria-label="TCN 결근 4"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_TCN_결근_5" aria-label="TCN 결근 5"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_TCN_결근_6" aria-label="TCN 결근 6"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><span class="drv" data-rowtotal="TCN-결근">0</span></td><td colspan="4" class="gap"></td></tr>
 <tr style="height:18.75pt"><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">기타</td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_TCN_기타_0" aria-label="TCN 기타 0"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_TCN_기타_1" aria-label="TCN 기타 1"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_TCN_기타_2" aria-label="TCN 기타 2"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_TCN_기타_3" aria-label="TCN 기타 3"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_TCN_기타_4" aria-label="TCN 기타 4"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_TCN_기타_5" aria-label="TCN 기타 5"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_TCN_기타_6" aria-label="TCN 기타 6"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><span class="drv" data-rowtotal="TCN-기타">0</span></td><td colspan="1" class="gap"></td><td rowspan="2" style="font-size:11pt;text-align:center;background:#d9d9d9;border-top:0.75pt solid #000;border-bottom:0.75pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">결근및기타 </td><td rowspan="2" style="font-size:11pt;text-align:center;border-top:0.75pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><span class="drv" id="tcnAbsentOther">0</span></td><td colspan="1" class="gap"></td></tr>
-<tr style="height:18.75pt"><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">합계</td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><span class="drv" data-sum="TCN-0">0</span></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><span class="drv" data-sum="TCN-1">0</span></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><span class="drv" data-sum="TCN-2">0</span></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><span class="drv" data-sum="TCN-3">0</span></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><span class="drv" data-sum="TCN-4">0</span></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><span class="drv" data-sum="TCN-5">0</span></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><span class="drv" data-sum="TCN-6">0</span></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><span class="drv" data-rowtotal="TCN-합계">0</span></td><td colspan="1" class="gap"></td><td colspan="1" class="gap"></td></tr>
+<tr style="height:18.75pt"><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">합계</td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" value="0" id="t_TCN_0" aria-label="TCN 총원 0"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" value="0" id="t_TCN_1" aria-label="TCN 총원 1"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" value="0" id="t_TCN_2" aria-label="TCN 총원 2"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" value="0" id="t_TCN_3" aria-label="TCN 총원 3"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" value="0" id="t_TCN_4" aria-label="TCN 총원 4"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" value="0" id="t_TCN_5" aria-label="TCN 총원 5"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" value="0" id="t_TCN_6" aria-label="TCN 총원 6"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><span class="drv" data-rowtotal="TCN-합계">0</span></td><td colspan="1" class="gap"></td><td colspan="1" class="gap"></td></tr>
 <tr style="height:4.95pt"><td style="font-size:11pt;font-weight:700;text-align:center"></td><td style="font-size:11pt;font-weight:700;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td colspan="1" class="gap"></td><td colspan="2" style="font-size:11pt;text-align:center;background:#fff;border-top:0.75pt solid #000;border-bottom:0.75pt solid #000"></td><td colspan="1" class="gap"></td></tr>
 <tr style="height:18.75pt"><td colspan="18" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.75pt solid #000;border-bottom:0.5pt solid #000;border-left:0.75pt solid #000;border-right:0.75pt solid #000">IRAQ 출력현황    </td><td colspan="1" class="gap"></td><td rowspan="2" style="font-size:11pt;text-align:center;background:#d9d9d9;border-top:0.75pt solid #000;border-bottom:0.75pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">출근 합계</td><td rowspan="2" style="font-size:11pt;text-align:center;border-top:0.75pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><span class="drv" id="totalPresent">0</span></td><td colspan="1" class="gap"></td></tr>
 <tr style="height:18.75pt"><td colspan="2" rowspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">구분</td><td colspan="6" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">STAFF</td><td colspan="8" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">LABOR</td><td colspan="2" rowspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000">합계</td><td colspan="1" class="gap"></td><td colspan="1" class="gap"></td></tr>
@@ -335,14 +336,14 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 <tr style="height:18.75pt"><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">출근</td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_IRAQ_출근_0" aria-label="IRAQ 출근 0"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_IRAQ_출근_1" aria-label="IRAQ 출근 1"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_IRAQ_출근_2" aria-label="IRAQ 출근 2"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_IRAQ_출근_3" aria-label="IRAQ 출근 3"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_IRAQ_출근_4" aria-label="IRAQ 출근 4"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_IRAQ_출근_5" aria-label="IRAQ 출근 5"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_IRAQ_출근_6" aria-label="IRAQ 출근 6"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><span class="drv" data-rowtotal="IRAQ-출근">0</span></td><td colspan="4" class="gap"></td></tr>
 <tr style="height:18.75pt"><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">결근</td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_IRAQ_결근_0" aria-label="IRAQ 결근 0"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_IRAQ_결근_1" aria-label="IRAQ 결근 1"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_IRAQ_결근_2" aria-label="IRAQ 결근 2"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_IRAQ_결근_3" aria-label="IRAQ 결근 3"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_IRAQ_결근_4" aria-label="IRAQ 결근 4"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_IRAQ_결근_5" aria-label="IRAQ 결근 5"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_IRAQ_결근_6" aria-label="IRAQ 결근 6"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><span class="drv" data-rowtotal="IRAQ-결근">0</span></td><td colspan="4" class="gap"></td></tr>
 <tr style="height:18.75pt"><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000"> 기타 </td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_IRAQ_기타_0" aria-label="IRAQ 기타 0"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_IRAQ_기타_1" aria-label="IRAQ 기타 1"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_IRAQ_기타_2" aria-label="IRAQ 기타 2"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_IRAQ_기타_3" aria-label="IRAQ 기타 3"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_IRAQ_기타_4" aria-label="IRAQ 기타 4"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_IRAQ_기타_5" aria-label="IRAQ 기타 5"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" value="0" id="s_IRAQ_기타_6" aria-label="IRAQ 기타 6"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><span class="drv" data-rowtotal="IRAQ-기타">0</span></td><td colspan="4" class="gap"></td></tr>
-<tr style="height:18.75pt"><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">합계</td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><span class="drv" data-sum="IRAQ-0">0</span></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><span class="drv" data-sum="IRAQ-1">0</span></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><span class="drv" data-sum="IRAQ-2">0</span></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><span class="drv" data-sum="IRAQ-3">0</span></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><span class="drv" data-sum="IRAQ-4">0</span></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><span class="drv" data-sum="IRAQ-5">0</span></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><span class="drv" data-sum="IRAQ-6">0</span></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><span class="drv" data-rowtotal="IRAQ-합계">0</span></td><td colspan="4" class="gap"></td></tr>
+<tr style="height:18.75pt"><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">합계</td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" value="0" id="t_IRAQ_0" aria-label="IRAQ 총원 0"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" value="0" id="t_IRAQ_1" aria-label="IRAQ 총원 1"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" value="0" id="t_IRAQ_2" aria-label="IRAQ 총원 2"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" value="0" id="t_IRAQ_3" aria-label="IRAQ 총원 3"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" value="0" id="t_IRAQ_4" aria-label="IRAQ 총원 4"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" value="0" id="t_IRAQ_5" aria-label="IRAQ 총원 5"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" value="0" id="t_IRAQ_6" aria-label="IRAQ 총원 6"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><span class="drv" data-rowtotal="IRAQ-합계">0</span></td><td colspan="4" class="gap"></td></tr>
 <tr style="height:18.6pt"><td colspan="4" style="font-size:11pt;font-weight:700;text-align:left;border-top:0.75pt solid #000;border-bottom:0.75pt solid #000">※ 노무 특기사항</td><td style="font-size:11pt;text-align:left"> </td><td colspan="17" class="gap"></td></tr>
 </tbody>
 <tbody id="laborBody"></tbody>
 <tbody id="tbWater">
 <tr style="height:18.75pt"><td colspan="22" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.75pt solid #000;border-bottom:0.5pt solid #000;border-left:0.75pt solid #000;border-right:0.75pt solid #000">정수처리 급수 현황 ( 전일 )</td></tr>
 <tr style="height:18.75pt"><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">구분</td><td colspan="4" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">음용수</td><td colspan="4" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">생활용수</td><td colspan="4" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">생수</td><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">공업용수</td><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">합계 </td><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">전일 합계 </td><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000">원 수 </td></tr>
-<tr style="height:18.75pt"><td colspan="2" rowspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">생산량</td><td colspan="4" rowspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="text" data-water="음용수" aria-label="음용수"></td><td colspan="4" rowspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="text" data-water="생활용수" aria-label="생활용수"></td><td colspan="4" rowspan="2" style="font-size:10pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><div class="wl"><span>생수</span><input class="dt-in wn" type="number" step="any" min="0" data-water="생수_통" aria-label="생수 통"><span>통 /</span><input class="dt-in wn" type="number" step="any" min="0" data-water="생수_톤" aria-label="생수 톤"><span>톤</span></div><div class="wl"><span>ICE</span><input class="dt-in wn" type="number" step="any" min="0" data-water="ICE_통" aria-label="ICE 통"><span>통 /</span><input class="dt-in wn" type="number" step="any" min="0" data-water="ICE_톤" aria-label="ICE 톤"><span>톤</span></div></td><td colspan="2" rowspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="text" data-water="공업용수" aria-label="공업용수"></td><td colspan="2" rowspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="text" data-water="합계" aria-label="합계"></td><td colspan="2" rowspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="text" data-water="전일 합계" aria-label="전일 합계"></td><td colspan="2" rowspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><input class="dt-in" type="text" data-water="원수" aria-label="원수"></td></tr>
+<tr style="height:18.75pt"><td colspan="2" rowspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">생산량</td><td colspan="4" rowspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><div class="wl wl6"><input class="dt-in wn" type="text" inputmode="decimal" data-water="음용수" data-minw="2" aria-label="음용수"><span>톤</span></div></td><td colspan="4" rowspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><div class="wl wl6"><input class="dt-in wn" type="text" inputmode="decimal" data-water="생활용수" data-minw="2" aria-label="생활용수"><span>톤</span></div></td><td colspan="4" rowspan="2" style="font-size:10pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><div class="wl"><span>생수</span><input class="dt-in wn" type="number" step="any" min="0" data-water="생수_통" aria-label="생수 통"><span>통 /</span><input class="dt-in wn" type="number" step="any" min="0" data-water="생수_톤" aria-label="생수 톤"><span>톤</span></div><div class="wl"><span>ICE</span><input class="dt-in wn" type="number" step="any" min="0" data-water="ICE_통" aria-label="ICE 통"><span>통 /</span><input class="dt-in wn" type="number" step="any" min="0" data-water="ICE_톤" aria-label="ICE 톤"><span>톤</span></div></td><td colspan="2" rowspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><div class="wl wl6"><input class="dt-in wn" type="text" inputmode="decimal" data-water="공업용수" data-minw="2" aria-label="공업용수"><span>톤</span></div></td><td colspan="2" rowspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><div class="wl wl6"><input class="dt-in wn" type="text" inputmode="decimal" data-water="합계" data-minw="2" aria-label="합계"><span>톤</span></div></td><td colspan="2" rowspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><div class="wl wl6"><input class="dt-in wn" type="text" inputmode="decimal" data-water="전일 합계" data-minw="2" aria-label="전일 합계"><span>톤</span></div></td><td colspan="2" rowspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><div class="wl wl6"><input class="dt-in wn" type="text" inputmode="decimal" data-water="원수" data-minw="2" aria-label="원수"><span>톤</span></div></td></tr>
 <tr style="height:18.75pt"></tr>
 <tr style="height:18.75pt"><td style="font-size:11pt;font-weight:700;text-align:left"></td><td style="font-size:11pt;font-weight:700;text-align:left"></td><td colspan="3" style="font-size:10pt;text-align:center;border-top:0.75pt solid #000"><span class="dw-lb"> Drain water : </span><input class="dt-in dw-in" type="number" step="any" min="0" data-water="Drain water" aria-label="Drain water"><span class="dw-unit">톤</span></td><td colspan="11" class="gap"></td><td style="font-size:11pt;text-align:left"></td><td colspan="1" class="gap"></td><td style="font-size:11pt;text-align:left"></td><td colspan="3" class="gap"></td></tr>
 <tr style="height:18.75pt"><td colspan="2" class="gap"></td><td style="font-size:11pt;text-align:left"> </td><td colspan="19" class="gap"></td></tr>
@@ -372,6 +373,12 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 </div>
 </section>
 <dialog id="eventDetail" class="wide"><div id="eventDetailBody"></div></dialog>
+<dialog id="rosterDlg" class="wide">
+ <h3>👥 노무 명단 관리</h3>
+ <div class="msg">이름을 고치거나 새 이름을 추가한 뒤 [저장]을 누르면 노무 특기사항의 성명 목록에 바로 반영됩니다. (이 브라우저에 저장)</div>
+ <div id="rosterList"></div>
+ <div class="row"><button class="btn" id="rosterAdd" type="button">＋ 이름 추가</button><button class="btn" id="rosterClose" type="button">닫기</button><button class="btn pri" id="rosterSave" type="button">저장</button></div>
+</dialog>
 <style>
 #extraNav.extra-nav{max-width:1000px;margin:16px auto 0;padding:0 30px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .extra-nav .on{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -435,25 +442,28 @@ table.dt-sheet .drv{display:block;text-align:center}
 .dt-sheet #laborBody tr.labor-tr input{width:100%;border:0;background:transparent;box-shadow:none;padding:0 1px;font:inherit;color:inherit;text-align:left;min-width:0;height:100%;border-radius:0}
 .dt-sheet #laborBody tr.labor-tr td.lr-manual{padding-right:14px}
 .dt-sheet #laborBody .lr-del{position:absolute;right:0;top:50%;transform:translateY(-50%);padding:0 2px;font-size:8pt;line-height:1;border-radius:3px;min-height:0}
-/* 정수처리 급수 현황 · 엔진 펌프 */
-.dt-sheet .wl{display:flex;align-items:center;gap:2px;line-height:1.15;justify-content:center}
-.dt-sheet .wl span{font-size:10pt;flex:0 0 auto}
-.dt-sheet .wl input.wn{width:20px;flex:0 0 auto;font-size:10pt}
+/* 정수처리 급수 현황 · 엔진 펌프 — 밑줄 없이 숫자 길이에 따라 단위(통/톤/기)가 뒤로 밀림 */
+.dt-sheet .wl{display:flex;align-items:center;gap:1px;line-height:1.15;justify-content:center}
+.dt-sheet .wl span{font-size:10pt;flex:0 0 auto;white-space:pre}
+.dt-sheet .wl input.wn{flex:0 0 auto;font-size:10pt;height:auto}
+.dt-sheet .wl.wl6 span{font-size:11pt}
+.dt-sheet .wl.wl6 input.wn{font-size:11pt;height:auto}
 .dt-sheet .dw-lb,.dt-sheet .dw-unit{font-size:10pt}
-table.dt-sheet .dt-in.dw-in{display:inline-block;width:30px;text-align:center;height:auto}
+table.dt-sheet .dt-in.dw-in{display:inline-block;width:2ch;text-align:center;height:auto;font-size:10pt}
 .dt-sheet .ep-lb,.dt-sheet .ep-u{font-size:9pt}
-table.dt-sheet .dt-in.ep-in{display:inline-block;width:22px;text-align:center;font-size:9pt;height:auto;padding:0 1px;vertical-align:middle}
-table.dt-sheet .dt-in.ep-only{width:16px}
-table.dt-sheet .dt-in.ep-total-in{width:24px}
-table.dt-sheet .dt-in.wn{border-bottom:0.5pt solid #888;border-radius:0}
-table.dt-sheet .dt-in.dw-in{border-bottom:0.5pt solid #888;border-radius:0}
-table.dt-sheet .dt-in.ep-in{border-bottom:0.5pt solid #888;border-radius:0}
-table.dt-sheet .dt-in.dw-in:focus,table.dt-sheet .dt-in.wn:focus,table.dt-sheet .dt-in.ep-in:focus{outline:1.5px solid #2563eb;outline-offset:0}
+table.dt-sheet .dt-in.ep-in{display:inline-block;width:2ch;text-align:center;font-size:9pt;height:auto;padding:0 1px;vertical-align:middle}
+table.dt-sheet .dt-in.wn{width:2ch}
+table.dt-sheet .dt-in.wn,table.dt-sheet .dt-in.dw-in,table.dt-sheet .dt-in.ep-in{border:0;border-radius:2px;background:transparent;box-shadow:none}
+table.dt-sheet .dt-in.dw-in:focus,table.dt-sheet .dt-in.wn:focus,table.dt-sheet .dt-in.ep-in:focus{outline:0;background:#dbeafe;box-shadow:0 0 0 1px #60a5fa}
 .dt-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0;border:0}
 .dt-sheet .c-whead{font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border:0.75pt solid #000}
 .report-quick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px;font-size:12px;color:var(--tx)}
 .report-quick label{display:flex;gap:4px;align-items:center;white-space:nowrap}
 .report-quick select{width:auto;padding:4px 6px;font-size:12px}
+#rosterList{max-height:46vh;overflow:auto;margin:0 0 12px;display:flex;flex-direction:column;gap:6px}
+.roster-row{display:flex;gap:6px;align-items:center}
+.roster-row input{flex:1 1 auto;min-width:0;padding:6px 8px;font:inherit;font-size:13px;border:1px solid var(--bd);border-radius:8px;background:var(--cardFlat);color:var(--tx)}
+.roster-row .btn{padding:5px 8px;min-height:0}
 @media (max-width:640px){body.report-mode .report-wrap{padding:12px 10px 24px}}
 @media print{
  @page{size:A4 portrait;margin:9mm 1mm}
@@ -1614,7 +1624,7 @@ function collectReport(){
  Object.keys(r.works).forEach(function(k){["prev","today"].forEach(function(side){
   if(Array.isArray(r.works[k][side]))r.works[k][side]=r.works[k][side].join("\n").replace(/\n+$/,"");
  });});
- ["TCN","IRAQ"].forEach(function(n){r.staff[n]={};["출근","결근","기타"].forEach(function(row){r.staff[n][row]=[];for(var i=0;i<7;i++)r.staff[n][row].push(Number(($("s_"+n+"_"+row+"_"+i)||{}).value||0))})});
+ ["TCN","IRAQ"].forEach(function(n){r.staff[n]={};["total","출근","결근","기타"].forEach(function(row){r.staff[n][row]=[];for(var i=0;i<7;i++){var el=row==="total"?$("t_"+n+"_"+i):$("s_"+n+"_"+row+"_"+i);r.staff[n][row].push(Number((el&&el.value)||0))}})});
  document.querySelectorAll("#laborBody tr.labor-tr").forEach(function(tr){
   function lf(k){var el=tr.querySelector('[data-lf="'+k+'"]');return el?el.value:""}
   r.labor.push([lf("reason"),lf("type"),lf("unit"),lf("cnt"),lf("name"),lf("manual"),lf("note")]);
@@ -1639,7 +1649,7 @@ function fitReportZoom(){
  var pz=Math.min(pw/tw,ph/th)*0.997;
  sh.style.setProperty("--pz",pz.toFixed(4));
 }
-function dtFitAll(){document.querySelectorAll("#workBody textarea").forEach(dtFitTa);fitReportZoom()}
+function dtFitAll(){document.querySelectorAll("#workBody textarea").forEach(dtFitTa);fitAllNums();fitReportZoom()}
 /* 원본 Daily 시트 6~32행 공종별 주요작업 구조: Burj 6행 / 전기 주간 4·야간 3 / 설비 주간 7·야간 3 / 정수장 4행 */
 var WORK_BLOCKS=[
  {key:"Burj",label:"(Burj)",sub:"",rows:6,grp:"Burj",labCols:2,list:"burj"},
@@ -1649,11 +1659,14 @@ var WORK_BLOCKS=[
  {key:"설비-야간",label:"",sub:"야간",rows:3,grp:"설비",night:true},
  {key:"정수장",label:"정수장",sub:"",rows:4,grp:"정수장",labCols:2,list:"wtp"}
 ];
-function workLines(r,key,side,min){
+function workLinesRaw(r,key,side){
  var s=String((((r.works||{})[key]||{})[side])||"");
- var arr=s===""?[]:s.split("\n");
- while(arr.length<min)arr.push("");
- return arr;
+ return s===""?[]:s.split("\n");
+}
+function workRowCount(b,prev,today){
+ var last=-1,L=Math.max(prev.length,today.length);
+ for(var i=0;i<L;i++){if(String(prev[i]||"").trim()||String(today[i]||"").trim())last=i}
+ return Math.max(b.rows,last+2);
 }
 function dtDlFor(kind,i){
  if(kind==="burj"){if(i===2)return "dlBurj1";if(i===3)return "dlBurj2";if(i>=4)return "dlBurj3";return "dlBurjAll"}
@@ -1661,7 +1674,7 @@ function dtDlFor(kind,i){
  return "";
 }
 function renderWorkRows(r){
- var blocks=WORK_BLOCKS.map(function(b){var p=workLines(r,b.key,"prev",b.rows),t=workLines(r,b.key,"today",b.rows);var n=Math.max(p.length,t.length,b.rows);while(p.length<n)p.push("");while(t.length<n)t.push("");return {b:b,prev:p,today:t,n:n}});
+ var blocks=WORK_BLOCKS.map(function(b){var d={b:b,prev:workLinesRaw(r,b.key,"prev"),today:workLinesRaw(r,b.key,"today")};var n=workRowCount(b,d.prev,d.today);var p=d.prev.slice(),t=d.today.slice();while(p.length<n)p.push("");while(t.length<n)t.push("");return {b:b,prev:p,today:t,n:n}});
  var grpRows={};blocks.forEach(function(x){grpRows[x.b.grp]=(grpRows[x.b.grp]||0)+x.n});
  var h="",seenGrp={};
  blocks.forEach(function(x,bi){
@@ -1670,12 +1683,12 @@ function renderWorkRows(r){
    var top=(i===0)?(first?DT_BTH:DT_BHR):DT_BHR;
    var bot=(i===x.n-1)?(last?DT_BTH:DT_BHR):DT_BHR;
    var bg=x.b.night?"background:#f2f2f2;":"";
-   h+='<tr style="height:18.75pt">';
+   h+='<tr style="height:18.75pt" data-block="'+esc(x.b.key)+'" data-line="'+i+'">';
    if(x.b.labCols===2){
-    if(i===0)h+='<td colspan="2" rowspan="'+x.n+'" style="'+dtBorder(top,bot,DT_BTH,DT_BTH)+'font-weight:700;text-align:center;background:#d9d9d9;vertical-align:middle">'+esc(x.b.label)+'</td>';
+    if(i===0)h+='<td colspan="2" rowspan="'+x.n+'" data-lbl="block" style="'+dtBorder(top,bot,DT_BTH,DT_BTH)+'font-weight:700;text-align:center;background:#d9d9d9;vertical-align:middle">'+esc(x.b.label)+'</td>';
    }else if(i===0){
-    if(!seenGrp[x.b.grp]){seenGrp[x.b.grp]=1;h+='<td rowspan="'+grpRows[x.b.grp]+'" style="'+dtBorder(top,bot,DT_BTH,DT_BHR)+'font-weight:700;text-align:center;background:#d9d9d9;vertical-align:middle">'+esc(x.b.label)+'</td>'}
-    h+='<td rowspan="'+x.n+'" style="'+dtBorder(top,bot,DT_BHR,DT_BTH)+'font-weight:700;text-align:center;background:#d9d9d9;vertical-align:middle">'+esc(x.b.sub)+'</td>';
+    if(!seenGrp[x.b.grp]){seenGrp[x.b.grp]=1;h+='<td rowspan="'+grpRows[x.b.grp]+'" data-lbl="group" style="'+dtBorder(top,bot,DT_BTH,DT_BHR)+'font-weight:700;text-align:center;background:#d9d9d9;vertical-align:middle">'+esc(x.b.label)+'</td>'}
+    h+='<td rowspan="'+x.n+'" data-lbl="block" style="'+dtBorder(top,bot,DT_BHR,DT_BTH)+'font-weight:700;text-align:center;background:#d9d9d9;vertical-align:middle">'+esc(x.b.sub)+'</td>';
    }
    var dl=dtDlFor(x.b.list,i);
    function wcell(side,arr){
@@ -1690,23 +1703,102 @@ function renderWorkRows(r){
  });
  $("workBody").innerHTML=h;dtFitAll();
 }
-/* TCN · IRAQ 출력현황 숫자 반영 + 자동 합계 (행 합계 · 열 합계 · 결근및기타 · 출근 합계) */
+
+/* 숫자 입력칸 — 밑줄 없이 입력한 글자 수에 맞춰 폭이 늘고 줄어서 뒤 단위(통/톤/기)가 따라 밀림 */
+function fitNum(el){
+ if(!el)return;
+ var cls=el.className||"",s=String(el.value==null?"":el.value);
+ var min=el.dataset&&el.dataset.minw?parseFloat(el.dataset.minw):(cls.indexOf("ep-only")>=0?1.1:(cls.indexOf("ep-in")>=0?1.4:1.5));
+ var n=Math.max(min,s.length+0.35);
+ el.style.width="calc("+n.toFixed(2)+"ch + 1px)";
+}
+function fitAllNums(){document.querySelectorAll("#reportSheet .wn,#reportSheet .dw-in,#reportSheet .ep-in").forEach(fitNum)}
+/* 작업 행 자동 늘림/줄임 — 마지막 빈 줄까지 채우면 한 줄 추가, 빈 줄이 2줄 이상 남으면 기본 행 수까지 축소 */
+function workRowHtml(b,i,top,bot){
+ var bg=b.night?"background:#f2f2f2;":"",dl=dtDlFor(b.list,i);
+ var h='<tr style="height:18.75pt" data-block="'+esc(b.key)+'" data-line="'+i+'">';
+ function wcell(side){
+  var lab=b.key+" "+(side==="prev"?"전일":"금일")+" "+i;
+  var st=dtBorder(top,bot,DT_BTH,DT_BTH)+bg+"padding:0 3px;text-align:left;";
+  if(dl)return '<td colspan="10" style="'+st+'"><input type="text" class="dt-tx" list="'+dl+'" data-trade="'+esc(b.key)+'" data-side="'+side+'" data-line="'+i+'" value="" aria-label="'+esc(lab)+'"></td>';
+  return '<td colspan="10" style="'+st+'"><textarea rows="1" class="dt-tx" data-trade="'+esc(b.key)+'" data-side="'+side+'" data-line="'+i+'" aria-label="'+esc(lab)+'"></textarea></td>';
+ }
+ return h+wcell("prev")+wcell("today")+'</tr>';
+}
+function workGroupFirstKey(grp){for(var i=0;i<WORK_BLOCKS.length;i++){if(WORK_BLOCKS[i].grp===grp)return WORK_BLOCKS[i].key}return ""}
+function setWorkRowBottom(tr,border){if(!tr)return;[].forEach.call(tr.cells,function(td){if(td.getAttribute&&td.getAttribute("data-lbl"))return;td.style.borderBottom=border})}
+function workBlockRows(key){return [].slice.call(document.querySelectorAll('#workBody tr[data-block="'+key+'"]'))}
+function workDomData(){
+ return WORK_BLOCKS.map(function(b){
+  var prev=[],today=[];
+  [].forEach.call(document.querySelectorAll('#workBody [data-trade="'+b.key+'"][data-side="prev"]'),function(el){prev[Number(el.dataset.line||0)]=el.value});
+  [].forEach.call(document.querySelectorAll('#workBody [data-trade="'+b.key+'"][data-side="today"]'),function(el){today[Number(el.dataset.line||0)]=el.value});
+  for(var i=0;i<prev.length;i++)if(prev[i]==null)prev[i]="";
+  for(var i=0;i<today.length;i++)if(today[i]==null)today[i]="";
+  return {b:b,prev:prev,today:today};
+ });
+}
+function syncWorkDom(){
+ var changed=false,active=document.activeElement;
+ workDomData().forEach(function(d){
+  var b=d.b,rows=workBlockRows(b.key);if(!rows.length)return;
+  var want=workRowCount(b,d.prev,d.today),cur=rows.length;
+  var bi=WORK_BLOCKS.indexOf(b),isLast=(bi===WORK_BLOCKS.length-1);
+  while(cur<want){
+   var lastRow=rows[rows.length-1];
+   var bl=rows[0].querySelector('[data-lbl="block"]');if(bl)bl.rowSpan+=1;
+   var gr=document.querySelector('#workBody tr[data-block="'+workGroupFirstKey(b.grp)+'"] [data-lbl="group"]');if(gr)gr.rowSpan+=1;
+   setWorkRowBottom(lastRow,DT_BHR);
+   lastRow.insertAdjacentHTML("afterend",workRowHtml(b,cur,DT_BHR,isLast?DT_BTH:DT_BHR));
+   rows=workBlockRows(b.key);cur++;changed=true;
+  }
+  while(cur>want&&cur>b.rows){
+   var lastR=rows[rows.length-1];
+   if(active&&lastR.contains(active))break;
+   var bl2=rows[0].querySelector('[data-lbl="block"]');if(bl2)bl2.rowSpan-=1;
+   var gr2=document.querySelector('#workBody tr[data-block="'+workGroupFirstKey(b.grp)+'"] [data-lbl="group"]');if(gr2)gr2.rowSpan-=1;
+   lastR.remove();rows=workBlockRows(b.key);cur--;changed=true;
+  }
+  var nl=rows[rows.length-1];if(nl)setWorkRowBottom(nl,isLast?DT_BTH:DT_BHR);
+ });
+ if(changed)fitReportZoom();
+ return changed;
+}
+/* TCN · IRAQ 출력현황 — 합계 행 = 직급별 총 인원수(직접 입력), 출근 = 총원 − 결근 − 기타 자동 차감 */
+function staffIdInfo(id){var m=/^s_(TCN|IRAQ)_(출근|결근|기타)_(\d+)$/.exec(id);if(m)return {n:m[1],row:m[2],i:+m[3]};m=/^t_(TCN|IRAQ)_(\d+)$/.exec(id);if(m)return {n:m[1],row:"합계",i:+m[2]};return null}
+function staffInt(el){var v=parseInt(String(el&&el.value!=null?el.value:"0").replace(/[^\d]/g,""),10);return isFinite(v)?v:0}
+function staffNorm(el){if(!el)return;var raw=String(el.value==null?"":el.value).trim();if(raw==="")return;if(raw.charAt(0)==="-"){el.value="0";return}var d=raw.replace(/[^\d]/g,"");if(d===""){el.value="";return}var out=String(parseInt(d,10)||0);if(out!==raw)el.value=out}
+function staffAuto(n,row,i){
+ var te=$("t_"+n+"_"+i),pe=$("s_"+n+"_출근_"+i),ae=$("s_"+n+"_결근_"+i),oe=$("s_"+n+"_기타_"+i);
+ if(!te||!pe||!ae||!oe)return;
+ var T=Math.max(0,staffInt(te)),P=Math.max(0,staffInt(pe)),A=Math.max(0,staffInt(ae)),O=Math.max(0,staffInt(oe));
+ if(row==="합계"){P=Math.max(0,T-A-O);pe.value=P}
+ else if(row==="출근"){T=P+A+O;te.value=T}
+ else{P=Math.max(0,T-A-O);pe.value=P}
+ staffTotals();
+}
 function syncStaffInputs(r){
- ["TCN","IRAQ"].forEach(function(n){["출근","결근","기타"].forEach(function(row){
-  for(var i=0;i<7;i++){var el=$("s_"+n+"_"+row+"_"+i);if(el)el.value=Number((((r.staff||{})[n]||{})[row]||[])[i]||0)}
- })});
+ ["TCN","IRAQ"].forEach(function(n){
+  var st=(r.staff||{})[n]||{};
+  for(var i=0;i<7;i++){
+   var p=Number((st["출근"]||[])[i]||0),a=Number((st["결근"]||[])[i]||0),o=Number((st["기타"]||[])[i]||0);
+   var t=(st.total&&st.total[i]!=null&&st.total[i]!=="")?Number(st.total[i]):p+a+o;
+   setVal("t_"+n+"_"+i,t);setVal("s_"+n+"_출근_"+i,p);setVal("s_"+n+"_결근_"+i,a);setVal("s_"+n+"_기타_"+i,o);
+  }
+ });
 }
 function staffTotals(){
+ var totals={출근:0,결근:0,기타:0,total:0};
  ["TCN","IRAQ"].forEach(function(n){
   ["출근","결근","기타"].forEach(function(row){
    var sum=0;for(var i=0;i<7;i++){var el=$("s_"+n+"_"+row+"_"+i);sum+=Number((el&&el.value)||0)}
    var td=document.querySelector('[data-rowtotal="'+n+"-"+row+'"]');if(td)td.textContent=sum;
+   totals[row]+=sum;
   });
-  for(var i=0;i<7;i++){var z=0;["출근","결근","기타"].forEach(function(row){var el=$("s_"+n+"_"+row+"_"+i);z+=Number((el&&el.value)||0)});var td=document.querySelector('[data-sum="'+n+"-"+i+'"]');if(td)td.textContent=z}
-  var g=0;["출근","결근","기타"].forEach(function(row){for(var j=0;j<7;j++){var el=$("s_"+n+"_"+row+"_"+j);g+=Number((el&&el.value)||0)}});
-  var all=document.querySelector('[data-rowtotal="'+n+'-합계"]');if(all)all.textContent=g;
+  var tsum=0;for(var j=0;j<7;j++){var te=$("t_"+n+"_"+j);tsum+=Number((te&&te.value)||0)}
+  var all=document.querySelector('[data-rowtotal="'+n+'-합계"]');if(all)all.textContent=tsum;
+  totals.total+=tsum;
  });
- var totals={};["출근","결근","기타"].forEach(function(row){totals[row]=0;["TCN","IRAQ"].forEach(function(n){for(var i=0;i<7;i++){var el=$("s_"+n+"_"+row+"_"+i);totals[row]+=Number((el&&el.value)||0)}})});
  var cs=$("combinedStaffTotal");if(cs)cs.textContent="TCN + IRAQ 출근 합계: "+totals["출근"]+"명 · 결근: "+totals["결근"]+"명 · 기타: "+totals["기타"]+"명 · 결근 및 기타: "+(totals["결근"]+totals["기타"])+"명";
  var tp=$("totalPresent");if(tp)tp.textContent=totals["출근"];
  var ao=$("tcnAbsentOther");if(ao)ao.textContent=totals["결근"]+totals["기타"];
@@ -1740,26 +1832,44 @@ function dtFitSmallLabor(){
   while(el.scrollWidth>el.clientWidth&&guard<8){var cur=parseFloat(getComputedStyle(el).fontSize)||14.6;el.style.fontSize=(cur*0.92)+"px";guard++}
  });
 }
+
+/* 노무 특기사항 성명 명단 관리 — 이름 변경·추가·삭제 (localStorage dailyLog.laborRoster.v1) */
+var ROSTER_KEY="dailyLog.laborRoster.v1",rosterEdit=[];
+function rosterRead(){try{var a=JSON.parse(localStorage.getItem(ROSTER_KEY)||"null");if(Array.isArray(a))return a.filter(function(x){return typeof x==="string"&&x.trim()!==""})}catch(e){}return REPORT_NAMES.slice()}
+function rosterWrite(a){try{localStorage.setItem(ROSTER_KEY,JSON.stringify(a))}catch(e){notify("명단을 저장하지 못했습니다.","err")}rosterApply()}
+function rosterApply(){var dl=$("dlName");if(!dl)return;dl.innerHTML=rosterRead().map(function(n){return '<option value="'+esc(n)+'">'}).join("")}
+function rosterRender(){var box=$("rosterList");if(!box)return;box.innerHTML=rosterEdit.map(function(r,i){return '<div class="roster-row"><input data-ri="'+i+'" value="'+esc(r.val)+'" aria-label="성명 '+(i+1)+'" placeholder="이름 입력"><button type="button" class="btn" data-rdel="'+i+'" title="삭제" aria-label="삭제">🗑</button></div>'}).join("")}
+function rosterSync(){var box=$("rosterList");if(!box)return;box.querySelectorAll("input[data-ri]").forEach(function(el){var r=rosterEdit[+el.dataset.ri];if(r)r.val=el.value})}
+function rosterOpen(){rosterEdit=rosterRead().map(function(n){return {orig:n,val:n}});rosterRender();$("rosterDlg").showModal();var first=$("rosterList").querySelector("input");if(first)first.focus()}
+function rosterCommit(){
+ rosterSync();
+ var map={},neu=[],seen={};
+ rosterEdit.forEach(function(r){var v=String(r.val||"").trim();if(!v)return;if(seen[v])return;seen[v]=1;neu.push(v);if(r.orig&&r.orig!==v&&!Object.prototype.hasOwnProperty.call(map,r.orig))map[r.orig]=v});
+ rosterWrite(neu);
+ document.querySelectorAll('#laborBody [data-lf="name"],#laborBody [data-lf="manual"]').forEach(function(el){var v=el.value;if(v&&Object.prototype.hasOwnProperty.call(map,v))el.value=map[v]});
+ reportSave();$("rosterDlg").close();notify("노무 명단을 저장했습니다. ("+neu.length+"명)");
+}
 /* 엔진 펌프 · 정수처리 급수 현황 */
 var ENGINE_PUMP_KEYS=["현장내우수관로","정수처리장","Workshop","수리의뢰","기타"];
 function calcEnginePumpTotal(){
  var any=false,sum=0;
  ENGINE_PUMP_KEYS.forEach(function(k){var el=document.querySelector('#reportSheet [data-water="엔진펌프_'+k+'"]');var raw=el?el.value:"";if(String(raw).trim()!==""){any=true;var n=parseFloat(String(raw).replace(/[^0-9.\-]/g,""));if(isFinite(n))sum+=n}});
- var total=document.querySelector('#reportSheet [data-water="엔진펌프_합계"]');if(total)total.value=any?sum:"";
+ var total=document.querySelector('#reportSheet [data-water="엔진펌프_합계"]');if(total){total.value=any?sum:"";fitNum(total)}
  return sum;
 }
 function renderEnginePump(r){
  var w=(r&&r.water)||{};
  ENGINE_PUMP_KEYS.forEach(function(k){var el=document.querySelector('#reportSheet [data-water="엔진펌프_'+k+'"]');if(el)el.value=w["엔진펌프_"+k]==null?"":w["엔진펌프_"+k]});
  var op=document.querySelector('#reportSheet [data-water="엔진펌프_onlypump"]');if(op)op.value=w["엔진펌프_onlypump"]==null?"":w["엔진펌프_onlypump"];
- calcEnginePumpTotal();
+ calcEnginePumpTotal();document.querySelectorAll("#reportSheet .ep-in").forEach(fitNum);
 }
 function numOnly(v){if(v==null)return "";var s=String(v).trim();if(s==="")return "";var m=s.replace(/,/g,"").match(/-?\d+(?:\.\d+)?/);return m?m[0]:""}
 function parsePairSE(s){var out={t:"",n:""};var str=String(s||"").replace(/,/g,"");var m=str.match(/(\d+(?:\.\d+)?)\s*통\s*\(?\s*(\d+(?:\.\d+)?)?\s*톤?\)?/);if(m){out.t=m[1];out.n=m[2]||""}else{var m2=str.match(/(\d+(?:\.\d+)?)/);if(m2)out.t=m2[1]}return out}
 function setW(k,v){var el=document.querySelector('#reportSheet [data-water="'+k+'"]');if(el)el.value=v==null?"":v}
+function stripTon(v){var s=String(v==null?"":v).trim();return s.replace(/\s*톤\s*$/,"").trim()}
 function renderWater(r){
  var w=(r&&r.water)||{};
- ["음용수","생활용수","공업용수","합계","전일 합계","원수"].forEach(function(k){setW(k,w[k]==null?"":w[k])});
+ ["음용수","생활용수","공업용수","합계","전일 합계","원수"].forEach(function(k){setW(k,stripTon(w[k]))});
  setW("Drain water",w["Drain water"]==null?"":numOnly(w["Drain water"]));
  var sOld=parsePairSE(w["생수"]), iOld=parsePairSE(w["ICE"]);
  setW("생수_통", w["생수_통"]!=null?w["생수_통"]:sOld.t);
@@ -1767,6 +1877,7 @@ function renderWater(r){
  setW("ICE_통", w["ICE_통"]!=null?w["ICE_통"]:iOld.t);
  setW("ICE_톤", w["ICE_톤"]!=null?w["ICE_톤"]:iOld.n);
  renderEnginePump(r);
+ fitAllNums();
 }
 /* 주요 장비(시설) 현황 */
 function syncEquipment(r){
@@ -1811,22 +1922,34 @@ function appendWork(key,side,text){
  if(blank)blank.value=text;
  else{var last=cells[cells.length-1];last.value=(last.value?last.value+"\n":"")+text}
  cells.forEach(function(c){if(c.tagName==="TEXTAREA")dtFitTa(c)});
+ syncWorkDom();
  reportSave();
 }
 function initReport(){
  setVal("rDate",today());
+ rosterApply();
  loadReport(today());
  var sh=$("reportSheet");
  if(sh){
   sh.addEventListener("input",function(e){
    var t=e.target;if(!t||!t.closest)return;
    if(t.closest("#tbEquip"))equipmentTotals();
-   if(t.id&&/^s_(TCN|IRAQ)_/.test(t.id))staffTotals();
+   var si=t.id&&staffIdInfo(t.id);
+   if(si){staffNorm(t);staffAuto(si.n,si.row,si.i);}
    var w=t.getAttribute&&t.getAttribute("data-water");
    if(w&&w.indexOf("엔진펌프_")===0)calcEnginePumpTotal();
+   if(t.matches&&t.matches(".wn,.dw-in,.ep-in"))fitNum(t);
    if(t.matches&&t.matches("#workBody textarea"))dtFitTa(t);
+   if(t.closest&&t.closest("#workBody"))syncWorkDom();
    if(t.closest&&t.closest("#laborBody"))dtFitSmallLabor();
   });
+  sh.addEventListener("change",function(e){
+   var t=e.target,si=t&&t.id&&staffIdInfo(t.id);
+   if(si){if(String(t.value).trim()==="")t.value="0";staffNorm(t);staffAuto(si.n,si.row,si.i);}
+   var w=t&&t.getAttribute&&t.getAttribute("data-water");
+   if(w&&["음용수","생활용수","공업용수","합계","전일 합계","원수"].indexOf(w)>=0){var sv=String(t.value||""),sv2=stripTon(sv);if(sv2!==sv){t.value=sv2;fitNum(t)}}
+  });
+  sh.addEventListener("focusout",function(e){var t=e.target;if(t&&t.closest&&t.closest("#workBody"))syncWorkDom();});
   sh.addEventListener("click",function(e){
    var b=e.target.closest&&e.target.closest(".lr-del");
    if(b){var tr=b.closest("tr.labor-tr");if(tr){tr.remove();reportSave()}}
@@ -1838,8 +1961,16 @@ function initReport(){
  $("rDate").addEventListener("change",function(){loadReport(this.value)});
  $("reportPrint").onclick=function(){reportSave();window.print()};
  $("addLabor").onclick=function(){$("laborBody").insertAdjacentHTML("beforeend",laborRowHtml());dtFitSmallLabor();reportSave()};
+ if($("rosterBtn"))$("rosterBtn").onclick=rosterOpen;
+ if($("rosterAdd"))$("rosterAdd").onclick=function(){rosterSync();rosterEdit.push({orig:"",val:""});rosterRender();var inps=$("rosterList").querySelectorAll("input");if(inps.length)inps[inps.length-1].focus()};
+ if($("rosterClose"))$("rosterClose").onclick=function(){$("rosterDlg").close()};
+ if($("rosterSave"))$("rosterSave").onclick=rosterCommit;
+ if($("rosterList")){
+  $("rosterList").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-rdel]");if(!b)return;rosterSync();rosterEdit.splice(+b.dataset.rdel,1);rosterRender()});
+  $("rosterList").addEventListener("input",function(e){var t=e.target;if(t.matches&&t.matches("input[data-ri]")){var r=rosterEdit[+t.dataset.ri];if(r)r.val=t.value}});
+ }
  $("copyYesterday").onclick=function(){var d=$("rDate").value,prev=addDays(d,-1),old=reportRead()[prev];if(!old){alert("어제 작업일보 저장 자료가 없습니다.");return}Object.keys(old.works||{}).forEach(function(k){var w=old.works[k]||{};appendWork(k,"prev",w.today||"")});reportSave()};
- $("copyStaff").onclick=function(){var d=addDays($("rDate").value,-1),old=reportRead()[d];if(!old||!old.staff){alert("전일 인원 자료가 없습니다.");return}["TCN","IRAQ"].forEach(function(n){["출근","결근","기타"].forEach(function(row){(old.staff[n][row]||[]).forEach(function(v,i){var el=$("s_"+n+"_"+row+"_"+i);if(el)el.value=v})})});staffTotals();reportSave()};
+ $("copyStaff").onclick=function(){var d=addDays($("rDate").value,-1),old=reportRead()[d];if(!old||!old.staff){alert("전일 인원 자료가 없습니다.");return}["TCN","IRAQ"].forEach(function(n){var st=old.staff[n]||{};for(var i=0;i<7;i++){var p=Number((st["출근"]||[])[i]||0),a=Number((st["결근"]||[])[i]||0),o=Number((st["기타"]||[])[i]||0);var t=(st.total&&st.total[i]!=null)?Number(st.total[i]):p+a+o;setVal("t_"+n+"_"+i,t);setVal("s_"+n+"_출근_"+i,p);setVal("s_"+n+"_결근_"+i,a);setVal("s_"+n+"_기타_"+i,o)}});staffTotals();reportSave()};
  $("reportLoad").onclick=function(){var d=$("rDate").value,prior=addDays(d,-1),todayItems=state.items.filter(function(x){return x.cat==="work"&&!x.deletedAt&&x.date===d}),priorItems=state.items.filter(function(x){return x.cat==="work"&&!x.deletedAt&&x.date===prior});
  function line(x){var part=x.tags&&x.tags[0]||"기타";return "["+part+"] "+x.title+(x.memo?"\n"+x.memo:"")+" ("+stOf(x.status).label+")"}
  var map={"전기":"전기","배관":"설비","열원장치":"설비","영선":"설비","부르즈 한화":"Burj","정수장":"정수장"};
