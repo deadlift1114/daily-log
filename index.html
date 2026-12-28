@@ -223,6 +223,8 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
   <div class="syncbar">
     <button class="btn" id="syncBtn" type="button">☁️ 시트 연동</button>
     <button class="pill" id="syncPill" type="button">💾 로컬 저장</button>
+    <button class="btn camp-btn" id="campBtn" type="button">🏕️ 캠프 복귀자 연동</button>
+    <button class="pill" id="campPill" type="button">🏕️ 캠프 미연결</button>
   </div>
 
   <div class="bar" id="tabs"></div>
@@ -241,6 +243,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
       <button class="btn" id="modeBtn">주간</button>
     </div>
     <div class="grid" id="calGrid"></div>
+    <div id="campSelPanel" class="camp-sel-panel" hidden></div>
   </section>
 
   <section class="panel card status-board" id="statusBoard" aria-label="일정 상태별 리스트">
@@ -484,6 +487,69 @@ h3.done{text-decoration:line-through;opacity:.65}
  #laborRows .labor-row button{display:none!important}
  .dt-blankrow td{height:4px!important}
 }
+/* 🏕️ 캠프 입실 현황(bncp-camp) 휴가 복귀자 연동 — 달력 위 읽기 전용 표시 */
+.camp-btn{border-radius:999px;flex:0 0 auto}
+.camp-chips{display:flex;flex-direction:column;gap:2px;width:100%;min-width:0}
+.camp-chip{display:block;width:100%;min-width:0;font-size:10px;font-weight:700;line-height:1.3;border-radius:4px;padding:1px 4px;border:1px solid rgba(124,58,237,.45);border-left:3px solid #7c3aed;background:rgba(124,58,237,.13);color:#5b21b6;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.camp-chip.ret{margin:0}
+.camp-chip.ret.many{background:rgba(124,58,237,.22);font-weight:800}
+.camp-chip.dep{border-color:rgba(13,148,136,.38);border-left-color:#0d9488;background:rgba(13,148,136,.1);color:#0f766e;font-weight:600}
+.camp-chip.home{border-color:rgba(217,119,6,.4);border-left-color:#d97706;background:rgba(217,119,6,.1);color:#92400e;font-weight:600}
+.month-rich .day.has-ret{box-shadow:inset 0 -3px 0 rgba(124,58,237,.55)}
+.month-rich .day.sel .camp-chip{background:rgba(255,255,255,.24);color:#fff;border-color:rgba(255,255,255,.5);border-left-color:#fff}
+.week-view .camp-chips{margin:2px 0 3px}
+.week-view .camp-chip{margin:0 0 2px}
+.mini-day.has-ret{background:rgba(124,58,237,.16);box-shadow:inset 0 -2px 0 #7c3aed;font-weight:800}
+.mini-day.sel.has-ret{box-shadow:inset 0 -2px 0 #fff}
+.camp-day-sec{margin:10px 0 12px;padding:10px 12px;border:1px solid rgba(124,58,237,.35);border-radius:12px;background:rgba(124,58,237,.07);text-align:left;min-width:0}
+.camp-day-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:800;font-size:13.5px;margin-bottom:6px}
+.camp-day-cnt{font-size:11px;background:#7c3aed;color:#fff;border-radius:999px;padding:0 7px}
+.camp-ro{font-size:11px;font-weight:600;color:var(--mu)}
+.camp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
+.camp-card{border:1px solid var(--bd);border-left:4px solid #7c3aed;border-radius:9px;background:var(--cardFlat);padding:6px 8px;cursor:pointer;min-width:0}
+.camp-card b{font-size:13.5px;overflow-wrap:anywhere}
+.camp-card .camp-role{font-size:11.5px;color:var(--mu);margin-left:4px;overflow-wrap:anywhere}
+.camp-card .camp-loc{display:block;font-size:12px;margin-top:2px;overflow-wrap:anywhere}
+.camp-card .camp-dep{display:block;font-size:11px;color:#0f766e;margin-top:1px;overflow-wrap:anywhere}
+.camp-day-empty{font-size:12.5px;color:var(--mu)}
+.camp-sub{font-size:11.5px;color:var(--mu);margin-top:6px;overflow-wrap:anywhere}
+.camp-sub.dep{color:#0f766e}.camp-sub.home{color:#92400e}
+.camp-pv{margin-top:12px;border-top:1px solid var(--bd);padding-top:10px;min-width:0}
+.camp-pv-h{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;font-weight:700;font-size:13px;margin-bottom:6px}
+.camp-pv-note{font-size:11px;color:var(--mu);font-weight:600}
+.camp-pv-list{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:5px}
+.camp-pv-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border:1px solid var(--bd);border-radius:8px;padding:5px 8px;background:var(--cardFlat);font-size:12px;min-width:0}
+.camp-pv-row b{font-size:13px;overflow-wrap:anywhere}
+.camp-pv-row .camp-role{color:var(--mu)}
+.camp-pv-row .camp-loc{margin-left:auto;color:var(--tx);overflow-wrap:anywhere}
+.camp-pv-row .camp-dep{color:#0f766e;overflow-wrap:anywhere}
+.camp-pv-empty{font-size:12px;color:var(--mu)}
+.camp-dday{font:700 11px ui-monospace,Consolas,monospace;border-radius:999px;padding:1px 7px;background:#7c3aed;color:#fff;flex:0 0 auto}
+.camp-dday.today{background:#0d9488}
+.camp-dlg-sec{margin:0 0 10px}
+.camp-dlg-sec>b{display:block;font-size:12.5px;margin-bottom:5px}
+.camp-dlg-list{display:flex;flex-direction:column;gap:5px}
+.camp-dlg-row{border:1px solid var(--bd);border-left:4px solid #7c3aed;border-radius:8px;background:var(--cardFlat);padding:6px 8px;font-size:12.5px;min-width:0}
+.camp-dlg-name{font-weight:700;font-size:13.5px;overflow-wrap:anywhere}
+.camp-dlg-meta{font-size:11.5px;color:var(--mu);margin-top:2px;overflow-wrap:anywhere}
+dialog#campDlg,dialog#campDayDlg{max-height:90vh;overflow:auto;max-width:520px}
+@media (prefers-color-scheme:dark){
+  .camp-chip{color:#d8c5ff;background:rgba(167,139,250,.16);border-color:rgba(167,139,250,.45)}
+  .camp-chip.ret.many{background:rgba(167,139,250,.28)}
+  .camp-chip.dep{color:#7fe0d4;background:rgba(45,212,191,.12);border-color:rgba(45,212,191,.35);border-left-color:#2dd4bf}
+  .camp-chip.home{color:#fcd34d;background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.35);border-left-color:#fbbf24}
+  .camp-card .camp-dep,.camp-pv-row .camp-dep,.camp-sub.dep{color:#7fe0d4}
+  .camp-sub.home{color:#fcd34d}
+}
+@media (max-width:640px){
+  .camp-cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .camp-pv-row .camp-loc{margin-left:0}
+  /* 모바일 월간: 7열 칸이 좁아 칩이 잘리므로 칸을 조금 낮추고 칩을 작게 + 선택일 복귀자 명단 카드를 달력 아래에 보여 준다 */
+  .month-rich .day{height:104px;padding:4px 2px;gap:3px}
+  .month-rich .day .camp-chip{font-size:9px;padding:0 3px;line-height:1.4;border-left-width:2px}
+  .month-rich .day .ev-chip{font-size:10px;padding:1px 3px}
+  .month-rich .day .camp-chip .camp-ico{display:none}   /* 좌표 좁은 모바일 월간 칸에서는 아이콘을 빼고 이름·건수를 보여 준다 */
+}
 </style>
 
 
@@ -535,6 +601,25 @@ h3.done{text-decoration:line-through;opacity:.65}
   <div id="fxList" class="msg" style="margin-top:12px"></div>
   <div class="row"><button class="btn" id="fixedClose" type="button">닫기</button></div>
 </dialog>
+
+<dialog id="campDlg" class="wide">
+  <h3>🏕️ 캠프 복귀자 연동 <button type="button" id="campX" class="btn" style="float:right" aria-label="닫기">✕</button></h3>
+  <div class="msg" id="campHelp">캠프 입실 현황(bncp-camp)의 관리자 로그인 토큰으로 휴가 복귀자(복귀 예정일) 명단을 읽어 달력에 표시합니다. 비밀번호는 저장하지 않으며, 연결 토큰과 마지막으로 받은 명단만 이 브라우저에 보관합니다.</div>
+  <div class="fld"><label class="s" for="campUrlInput">캠프 입실 현황 Apps Script 웹 앱 주소 (.../exec)</label><input id="campUrlInput" type="url" inputmode="url" spellcheck="false" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
+  <div class="fld"><label class="s" for="campPwInput">캠프 관리자 비밀번호 (저장하지 않음)</label><input id="campPwInput" type="password" autocomplete="off" spellcheck="false" placeholder="관리자 비밀번호"></div>
+  <div class="msg" id="campMsg"></div>
+  <div class="row">
+    <button class="btn" id="campClear" type="button">연결 해제</button>
+    <button class="btn" id="campSync" type="button">지금 동기화</button>
+    <button class="btn pri" id="campConnect" type="button">연결 및 동기화</button>
+  </div>
+  <div class="row">
+    <button class="btn" id="campClose" type="button">닫기</button>
+  </div>
+  <div class="camp-pv" id="campPreview"></div>
+</dialog>
+
+<dialog id="campDayDlg" class="wide camp-day-dlg"><div id="campDayBody"></div></dialog>
 
 <dialog id="impDlg">
   <p id="impMsg"></p>
@@ -1736,22 +1821,24 @@ function renderCalendarExtended(){
  if(calMode==="year"){
   $("calTitle").textContent=c.getUTCFullYear()+"년";
   h='<div class="year-grid">';
-  for(var m=0;m<12;m++){h+='<div class="year-month"><b>'+(m+1)+'월</b><div class="mini-days">';for(var day=1;day<=new Date(Date.UTC(c.getUTCFullYear(),m+1,0)).getUTCDate();day++){var d=fmt(new Date(Date.UTC(c.getUTCFullYear(),m,day)));h+='<button data-d="'+d+'" class="mini-day'+(d===sel?" sel":"")+'">'+day+'</button>'}h+='</div></div>'}h+='</div>';
+  for(var m=0;m<12;m++){h+='<div class="year-month"><b>'+(m+1)+'월</b><div class="mini-days">';for(var day=1;day<=new Date(Date.UTC(c.getUTCFullYear(),m+1,0)).getUTCDate();day++){var d=fmt(new Date(Date.UTC(c.getUTCFullYear(),m,day)));var yRet=campReturnsOn(d);h+='<button data-d="'+d+'" class="mini-day'+(d===sel?" sel":"")+(yRet.length?" has-ret":"")+'"'+(yRet.length?' title="'+esc("🛬 휴가 복귀 "+yRet.length+"명")+'"':'')+'>'+day+'</button>'}h+='</div></div>'}h+='</div>';
  }else if(calMode==="day"){
   $("calTitle").textContent=label(sel);
-  var ev=calendarEvents(sel);h='<button class="day today" type="button">'+label(sel)+" · "+DOW[toD(sel).getUTCDay()]+"요일</button><div class=\"all-day\"><b>종일 일정</b>"+ev.filter(function(x){return !x.start}).map(function(x){return '<button class="ev-chip'+(x.status==="done"?" done":"")+'" data-id="'+x.id+'">'+esc(x.title)+'</button>'}).join("")+'</div>';
+  var ev=calendarEvents(sel);h='<button class="day today" type="button">'+label(sel)+" · "+DOW[toD(sel).getUTCDay()]+"요일</button>"+campDaySectionHtml(sel)+'<div class="all-day"><b>종일 일정</b>'+ev.filter(function(x){return !x.start}).map(function(x){return '<button class="ev-chip'+(x.status==="done"?" done":"")+'" data-id="'+x.id+'">'+esc(x.title)+'</button>'}).join("")+'</div>';
   for(var hr=0;hr<24;hr++){var hh=("0"+hr).slice(-2);h+='<div class="timeline"><div class="hour">'+hh+':00</div><div class="slot">'+ev.filter(function(x){return x.start&&x.start.slice(0,2)===hh}).map(function(x){return '<button class="ev-chip'+(x.status==="done"?" done":"")+'" data-id="'+x.id+'">'+esc(x.start+" "+x.title)+'</button>'}).join("")+'</div></div>'}
   $("calGrid").className="day-view";
  }else if(calMode==="week"){
   start=addDays(sel,-toD(sel).getUTCDay());$("calTitle").textContent=label(start)+" ~ "+label(addDays(start,6));
-  h="";for(var i=0;i<7;i++){var d=addDays(start,i);h+='<div class="week-col"><button class="day" data-d="'+d+'">'+DOW[i]+" "+toD(d).getUTCDate()+'</button>'+calendarEvents(d).map(function(x){return '<span class="ev-chip '+(x.status==="done"?"done":"")+'" data-id="'+esc(x.id)+'">'+esc((x.start?x.start+" ":"")+x.title)+'</span>'}).join("")+'</div>'}$("calGrid").className="week-view";
+  h="";for(var i=0;i<7;i++){var d=addDays(start,i);h+='<div class="week-col"><button class="day" data-d="'+d+'">'+DOW[i]+" "+toD(d).getUTCDate()+'</button>'+campChipsHtml(d,"week")+calendarEvents(d).map(function(x){return '<span class="ev-chip '+(x.status==="done"?"done":"")+'" data-id="'+esc(x.id)+'">'+esc((x.start?x.start+" ":"")+x.title)+'</span>'}).join("")+'</div>'}$("calGrid").className="week-view";
  }else{
   var first=fmt(new Date(Date.UTC(c.getUTCFullYear(),c.getUTCMonth(),1)));start=addDays(first,-toD(first).getUTCDay());var last=fmt(new Date(Date.UTC(c.getUTCFullYear(),c.getUTCMonth()+1,0)));end=addDays(last,6-toD(last).getUTCDay());
   $("calTitle").textContent=c.getUTCFullYear()+"년 "+(c.getUTCMonth()+1)+"월";h=DOW.map(function(x){return '<div class="dow">'+x+'</div>'}).join("");
-  for(var d=start;d<=end;d=addDays(d,1)){var xdate=toD(d),off=xdate.getUTCMonth()!==c.getUTCMonth();h+='<button class="day'+(off?" off":"")+(d===today()?" today":"")+(d===sel?" sel":"")+'" data-d="'+d+'"><span>'+xdate.getUTCDate()+'</span>'+calendarEvents(d).slice(0,4).map(function(x){var cc=catOf(x.cat);return '<span class="ev-chip '+(x.status==="done"?"done":"")+'" style="--ev:'+cc.color+'" data-id="'+esc(x.id)+'">'+esc((x.start?x.start+" ":"")+x.title)+'</span>'}).join("")+'</button>'}
+  for(var d=start;d<=end;d=addDays(d,1)){var xdate=toD(d),off=xdate.getUTCMonth()!==c.getUTCMonth();var rets=campReturnsOn(d);var hasCamp=rets.length||campStartsOn(d).length||campHomesOn(d).length;var maxEv=hasCamp?2:4;h+='<button class="day'+(off?" off":"")+(d===today()?" today":"")+(d===sel?" sel":"")+(rets.length?" has-ret":"")+'" data-d="'+d+'"><span>'+xdate.getUTCDate()+'</span>'+campChipsHtml(d,"month")+calendarEvents(d).slice(0,maxEv).map(function(x){var cc=catOf(x.cat);return '<span class="ev-chip '+(x.status==="done"?"done":"")+'" style="--ev:'+cc.color+'" data-id="'+esc(x.id)+'">'+esc((x.start?x.start+" ":"")+x.title)+'</span>'}).join("")+'</button>'}
   $("calGrid").className="month-rich";
  }
  $("calGrid").innerHTML=h;
+ campUpdateSelPanel();
+ renderCampBadge();
 }
 function syncCalViews(){render();loadJournalField();}
 function switchCal(m){calMode=m;mode=m==="week"?"week":"month";syncCalViews();document.querySelectorAll(".cal-mode").forEach(function(b){b.classList.toggle("on",b.dataset.mode===m)})}
@@ -1763,7 +1850,8 @@ var modeBar=document.createElement("div");modeBar.className="cal-modes";
 ["day","week","month","year"].forEach(function(m){var b=document.createElement("button");b.type="button";b.className="btn cal-mode";b.dataset.mode=m;b.textContent={day:"일",week:"주",month:"월",year:"년"}[m];b.onclick=function(){switchCal(m)};modeBar.appendChild(b)});
 $("modeBtn").replaceWith(modeBar);
 document.querySelectorAll(".cal-mode").forEach(function(b){b.classList.toggle("on",b.dataset.mode===calMode)});
-$("calGrid").addEventListener("click",function(e){var ev=e.target.closest("[data-id]");if(ev){e.stopPropagation();detailOpen(ev.dataset.id);return}var day=e.target.closest("[data-d]");if(day){var d=day.dataset.d;if(calMode==="year"){cursor=d;sel=d;switchCal("month")}else if(calMode==="day"){selectDate(d)}else{selectDate(d);openQuickAdd(d)}}});
+$("calGrid").addEventListener("click",function(e){var cp=e.target.closest("[data-cref]");if(cp){e.stopPropagation();e.preventDefault();openCampDayDlg(cp.getAttribute("data-cref"));return}var ev=e.target.closest("[data-id]");if(ev){e.stopPropagation();detailOpen(ev.dataset.id);return}var day=e.target.closest("[data-d]");if(day){var d=day.dataset.d;if(calMode==="year"){cursor=d;sel=d;switchCal("month")}else if(calMode==="day"){selectDate(d)}else{selectDate(d);openQuickAdd(d)}}});
+$("calGrid").addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var cp=e.target.closest("[data-cref]");if(cp){e.preventDefault();e.stopPropagation();openCampDayDlg(cp.getAttribute("data-cref"))}});
 $("prev").onclick=function(){var d=toD(cursor),n=calMode==="day"?1:calMode==="week"?7:0;if(n)cursor=addDays(cursor,-n);else cursor=fmt(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-(calMode==="month"?1:12),1)));sel=cursor;syncCalViews()};
 $("next").onclick=function(){var d=toD(cursor),n=calMode==="day"?1:calMode==="week"?7:0;if(n)cursor=addDays(cursor,n);else cursor=fmt(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+(calMode==="month"?1:12),1)));sel=cursor;syncCalViews()};
 $("todayBtn").onclick=function(){sel=cursor=today();syncCalViews()};
@@ -1819,7 +1907,294 @@ $("sbCols").addEventListener("click",function(e){
 window.addEventListener("online",function(){if(!sync.url)return;if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}reconnectDelay=15000;reconnectNow()});
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&sync.url&&(sync.state==="offline"||sync.state==="error")){reconnectDelay=15000;reconnectNow()}});
 
+/* ============ 🏕️ 캠프 입실 현황(bncp-camp) 휴가 복귀자 연동 (읽기 전용) ============
+   · 캠프 입실 현황은 개인 정보 보호를 위해 관리자 토큰이 있어야 전체 명단을 준다.
+   · 캠프 관리자 비밀번호로 POST {a:'login'} → 토큰(약 6시간)을 받아 localStorage에만 보관하고,
+     POST {a:'list', token} 로 입실자 목록을 읽어 scheduleType==='휴가'의 returnDate(복귀일)·departDate(출발일)와
+     scheduleType==='귀임'의 departDate(퇴실 예정일)만 뽑아 별도 캐시에 둔다.
+   · 비밀번호는 절대 저장하지 않는다. 캠프 데이터는 일지(state.items)에 넣지 않고 일지 시트로도 보내지 않는다.
+   · 캠프 달력 표시는 읽기 전용이며 일정 삭제·완료·수정과 섞이지 않는다. */
+var CAMP_DEFAULT_URL="https://script.google.com/macros/s/AKfycbwQyWVkpYdubuXTZw5VfEaAKR2B3ho9vaDuK0pyeBIlC3X6lCyRPEFxvMdJWGNTxGcu/exec";
+var CAMP_LS={url:"bismayah.platform.dailyLog.campUrl",token:"bismayah.platform.dailyLog.campToken",cache:"bismayah.platform.dailyLog.campCache"};
+var camp={url:lsGetStr(CAMP_LS.url)||CAMP_DEFAULT_URL,token:lsGetStr(CAMP_LS.token),state:"none",lastAt:"",lastErr:"",cache:null};
+function campStr(v,n){return typeof v==="string"?v.trim().slice(0,n||80):""}
+function campPickOcc(o){
+  return {id:campStr(o.id,64),name:campStr(o.name,60),team:campStr(o.team,60),position:campStr(o.position,40),jobTitle:campStr(o.jobTitle,40),zone:campStr(o.zone,20),building:campStr(o.building,20),room:campStr(o.room==null?"":String(o.room),10)};
+}
+function campBuildCache(occupants){
+  var returns=[],starts=[],homes=[];
+  (occupants||[]).forEach(function(o){
+    if(!o||typeof o!=="object")return;
+    var rec=campPickOcc(o);
+    if(!rec.name)return;
+    if(o.scheduleType==="휴가"){
+      if(validDate(o.returnDate)){
+        var r=Object.assign({},rec,{scheduleType:"휴가",departDate:validDate(o.departDate)?o.departDate:"",returnDate:o.returnDate});
+        returns.push(r);
+        if(r.departDate)starts.push(r);
+      }else if(validDate(o.departDate)){
+        starts.push(Object.assign({},rec,{scheduleType:"휴가",departDate:o.departDate,returnDate:""}));
+      }
+    }else if(o.scheduleType==="귀임"&&validDate(o.departDate)){
+      homes.push(Object.assign({},rec,{scheduleType:"귀임",departDate:o.departDate,returnDate:""}));
+    }
+  });
+  var byDateName=function(a,b){return String(a.returnDate||a.departDate).localeCompare(String(b.returnDate||b.departDate))||(a.name||"").localeCompare(b.name||"")};
+  returns.sort(byDateName);starts.sort(byDateName);homes.sort(byDateName);
+  return {v:1,returns:returns,leaveStarts:starts,goHome:homes};
+}
+function campCleanList(arr){
+  if(!Array.isArray(arr))return [];
+  return arr.filter(function(x){return x&&typeof x==="object"&&typeof x.name==="string"&&validDate(x.returnDate||x.departDate)}).map(function(x){
+    return {id:campStr(x.id,64),name:campStr(x.name,60),team:campStr(x.team,60),position:campStr(x.position,40),jobTitle:campStr(x.jobTitle,40),zone:campStr(x.zone,20),building:campStr(x.building,20),room:campStr(x.room==null?"":String(x.room),10),scheduleType:x.scheduleType==="귀임"?"귀임":"휴가",departDate:validDate(x.departDate)?x.departDate:"",returnDate:validDate(x.returnDate)?x.returnDate:""};
+  });
+}
+function campLoadCache(){
+  var raw=lsGetStr(CAMP_LS.cache);if(!raw)return;
+  try{
+    var d=JSON.parse(raw);if(!d||d.v!==1)return;
+    camp.cache={v:1,returns:campCleanList(d.returns),leaveStarts:campCleanList(d.leaveStarts),goHome:campCleanList(d.goHome),syncedAt:typeof d.syncedAt==="string"?d.syncedAt:"",syncedLocal:typeof d.syncedLocal==="string"?d.syncedLocal:""};
+    camp.lastAt=camp.cache.syncedLocal||"";
+  }catch(e){camp.cache=null}
+}
+function campSaveCache(){if(!camp.cache)return;try{lsSetStr(CAMP_LS.cache,JSON.stringify(camp.cache))}catch(e){}}
+function campRole(r){return [r.position,r.jobTitle].filter(Boolean).join(" · ")}
+function campLoc(r){var p=[];if(r.zone)p.push(r.zone);if(r.building)p.push(r.building);if(r.room)p.push(String(r.room).replace(/호$/,"")+"호");return p.join(" ")}
+function campTeamRole(r){return [r.team,campRole(r)].filter(Boolean).join(" · ")}
+function campReturnsOn(d){return ((camp.cache&&camp.cache.returns)||[]).filter(function(x){return x.returnDate===d})}
+function campStartsOn(d){return ((camp.cache&&camp.cache.leaveStarts)||[]).filter(function(x){return x.departDate===d})}
+function campHomesOn(d){return ((camp.cache&&camp.cache.goHome)||[]).filter(function(x){return x.scheduleType==="귀임"&&x.departDate===d})}
+function campUpcoming(){
+  var t=today();
+  return ((camp.cache&&camp.cache.returns)||[]).filter(function(x){return x.returnDate>=t}).sort(function(a,b){return a.returnDate.localeCompare(b.returnDate)||(a.name||"").localeCompare(b.name||"")});
+}
+function campFutureStarts(){
+  var t=today();
+  return ((camp.cache&&camp.cache.leaveStarts)||[]).filter(function(x){return x.departDate>=t}).sort(function(a,b){return a.departDate.localeCompare(b.departDate)||(a.name||"").localeCompare(b.name||"")});
+}
+function campDayDiff(d){return Math.round((toD(d)-toD(today()))/86400000)}
+function campDDay(d){var n=campDayDiff(d);return n===0?"D-DAY":(n>0?"D-"+n:"D+"+(-n))}
+function campChipsHtml(d,mode){
+  var rets=campReturnsOn(d),starts=campStartsOn(d),homes=campHomesOn(d);
+  if(!rets.length&&!starts.length&&!homes.length)return "";
+  var h='<span class="camp-chips">';
+  if(rets.length){
+    var label=rets.length===1?('<span class="camp-ico">🛬</span> '+esc(rets[0].name)):(rets.length===2?('<span class="camp-ico">🛬</span> '+esc(rets[0].name)+"·"+esc(rets[1].name)):('<span class="camp-ico">🛬</span> 복귀 '+rets.length+"명"));
+    h+='<span class="camp-chip ret'+(rets.length>=3?" many":"")+'" role="button" tabindex="0" data-cref="'+esc(d)+'" title="'+esc("휴가 복귀 "+rets.length+"명 · "+rets.map(function(r){return r.name}).join(", "))+'">'+label+'</span>';
+  }
+  if(starts.length)h+='<span class="camp-chip dep" role="button" tabindex="0" data-cref="'+esc(d)+'" title="'+esc("휴가 출발 "+starts.length+"명 · "+starts.map(function(r){return r.name}).join(", "))+'"><span class="camp-ico">✈️</span> 휴가출발'+(starts.length>1?" "+starts.length:"")+'</span>';
+  if(homes.length)h+='<span class="camp-chip home" role="button" tabindex="0" data-cref="'+esc(d)+'" title="'+esc("귀임(퇴실) "+homes.length+"명 · "+homes.map(function(r){return r.name}).join(", "))+'"><span class="camp-ico">🚪</span> 귀임'+(homes.length>1?" "+homes.length:"")+'</span>';
+  return h+'</span>';
+}
+function campDaySectionHtml(d){
+  if(!camp.cache)return "";
+  var rets=campReturnsOn(d),starts=campStartsOn(d),homes=campHomesOn(d);
+  var h='<div class="camp-day-sec" data-camp-sec="'+esc(d)+'"><div class="camp-day-h">🛬 휴가 복귀자 명단 <span class="camp-day-cnt">'+rets.length+'명</span><span class="camp-ro">읽기 전용 · 캠프 입실 현황 연동</span></div>';
+  if(rets.length){
+    h+='<div class="camp-cards">'+rets.map(function(r){
+      return '<div class="camp-card" data-cref="'+esc(d)+'"><b>'+esc(r.name)+'</b>'+(campRole(r)?'<span class="camp-role">'+esc(campRole(r))+'</span>':"")
+        +'<span class="camp-loc">🏠 '+esc(campLoc(r)||"—")+(r.team?' · '+esc(r.team):"")+'</span>'
+        +'<span class="camp-dep">🛬 복귀 '+esc(r.returnDate)+(r.departDate?" · ✈️ 출발 "+esc(r.departDate):"")+'</span></div>';
+    }).join("")+'</div>';
+  }else{
+    h+='<div class="camp-day-empty">이 날 휴가 복귀 예정자가 없습니다.</div>';
+  }
+  if(starts.length)h+='<div class="camp-sub dep">✈️ 휴가 출발 '+starts.length+'명 · '+starts.map(function(r){return esc(r.name)+" ("+esc(campLoc(r)||"—")+(r.returnDate?" → 복귀 "+esc(r.returnDate):"")+")"}).join(", ")+'</div>';
+  if(homes.length)h+='<div class="camp-sub home">🚪 귀임(퇴실) '+homes.length+'명 · '+homes.map(function(r){return esc(r.name)+" ("+esc(campLoc(r)||"—")+")"}).join(", ")+'</div>';
+  return h+'</div>';
+}
+function campUpdateSelPanel(){
+  var el=$("campSelPanel");if(!el)return;
+  /* 주간 뷰에서는 항상, 월간 뷰에서는 좁은 모바일 화면(7열 칸이 좁아 칩이 잘림)에서만 선택일 복귀자 카드를 보여 준다 */
+  var show=calMode==="week"||(calMode==="month"&&typeof window!=="undefined"&&window.innerWidth<=640);
+  if(!show||!camp.cache){el.hidden=true;el.innerHTML="";return}
+  el.hidden=false;el.innerHTML=campDaySectionHtml(sel);
+}
+function openCampDayDlg(d){
+  d=validDate(d)?d:sel;
+  var rets=campReturnsOn(d),starts=campStartsOn(d),homes=campHomesOn(d);
+  var h='<button class="xclose" type="button" style="float:right" id="campDayClose" aria-label="닫기">✕</button><h3>🏕️ 캠프 휴가 명단 · '+esc(label(d))+'</h3>';
+  if(!rets.length&&!starts.length&&!homes.length){h+='<div class="camp-pv-empty">이 날짜에 캠프 휴가·귀임 일정이 없습니다.</div>';}
+  h+='<div class="camp-dlg-sec"><b>🛬 휴가 복귀 '+rets.length+'명</b>';
+  if(rets.length){
+    h+='<div class="camp-dlg-list">'+rets.map(function(r){
+      return '<div class="camp-dlg-row"><div class="camp-dlg-name">'+esc(r.name)+(campRole(r)?' <span class="camp-role">'+esc(campRole(r))+'</span>':"")+'</div>'
+        +'<div class="camp-dlg-meta">'+(r.team?'팀 '+esc(r.team)+' · ':"")+'🏠 '+esc(campLoc(r)||"—")+'</div>'
+        +'<div class="camp-dlg-meta">✈️ 휴가 출발 '+(r.departDate?esc(r.departDate):"—")+' · 🛬 복귀 '+esc(r.returnDate)+' ('+esc(campDDay(r.returnDate))+')</div></div>';
+    }).join("")+'</div>';
+  }else h+='<div class="camp-pv-empty">이 날 복귀 예정자가 없습니다.</div>';
+  h+='</div>';
+  if(starts.length)h+='<div class="camp-dlg-sec"><b>✈️ 휴가 출발 '+starts.length+'명</b><div class="camp-dlg-list">'+starts.map(function(r){return '<div class="camp-dlg-row"><div class="camp-dlg-name">'+esc(r.name)+'</div><div class="camp-dlg-meta">'+(r.team?'팀 '+esc(r.team)+' · ':"")+'🏠 '+esc(campLoc(r)||"—")+(r.returnDate?' · 🛬 복귀 '+esc(r.returnDate):"")+'</div></div>'}).join("")+'</div></div>';
+  if(homes.length)h+='<div class="camp-dlg-sec"><b>🚪 귀임(퇴실) '+homes.length+'명</b><div class="camp-dlg-list">'+homes.map(function(r){return '<div class="camp-dlg-row"><div class="camp-dlg-name">'+esc(r.name)+'</div><div class="camp-dlg-meta">'+(r.team?'팀 '+esc(r.team)+' · ':"")+'🏠 '+esc(campLoc(r)||"—")+'</div></div>'}).join("")+'</div></div>';
+  h+='<div class="row"><button class="btn" type="button" id="campDayClose2">닫기</button></div>';
+  $("campDayBody").innerHTML=h;
+  var dlg=$("campDayDlg");
+  if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","");
+  $("campDayClose").onclick=$("campDayClose2").onclick=function(){if(dlg.close)dlg.close();else dlg.removeAttribute("open")};
+}
+/* 캠프 서버 통신: Content-Type text/plain → CORS preflight 없이 POST (bncp-camp 과 동일 방식) */
+function campPost(base,body){
+  return fetch(base,{method:"POST",redirect:"follow",cache:"no-store",credentials:"omit",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}).then(function(r){
+    if(!r.ok)throw new Error("캠프 응답 오류 (HTTP "+r.status+")");
+    return r.text();
+  }).then(function(txt){
+    var j;try{j=JSON.parse(txt)}catch(e){throw new Error("캠프 응답을 읽을 수 없습니다. 주소와 배포 설정(액세스: 모든 사용자)을 확인하세요.")}
+    return j||{};
+  },function(e){var t=new Error("캠프에 연결하지 못했습니다 (네트워크 오류)");t.code=(e&&e.code)||"network";throw t});
+}
+function campFetchList(u,token){
+  return campPost(u,{a:"list",token:token}).then(function(j){
+    if(j.ok!==true){var e=new Error(j.message||j.error||"캠프 명단을 불러오지 못했습니다.");e.code=j.error||"error";throw e}
+    if(!Array.isArray(j.occupants)){var e2=new Error("캠프 응답에 입실자 목록(occupants)이 없습니다.");e2.code="bad_response";throw e2}
+    var cache=campBuildCache(j.occupants);
+    cache.syncedAt=isoNow();cache.syncedLocal=hhmm();
+    return cache;
+  });
+}
+function campStateInfo(){
+  var up=campUpcoming().length;
+  if(camp.state==="synced")return {t:"🏕️ 복귀 예정 "+up+"명 · 동기화됨 "+(camp.lastAt||(camp.cache&&camp.cache.syncedLocal)||""),cls:"on"};
+  if(camp.state==="syncing")return {t:"🏕️ 캠프 동기화 중...",cls:"on"};
+  if(camp.state==="reauth")return {t:"🏕️ 캠프 재연결 필요"+(camp.cache?" · 캐시 유지":""),cls:"warn"};
+  if(camp.state==="offline")return {t:"🏕️ 캠프 연결 대기"+(camp.cache?" · 캐시 "+(camp.lastAt||camp.cache.syncedLocal||""):""),cls:"warn"};
+  if(camp.state==="error")return {t:"🏕️ 캠프 연결 실패",cls:"warn"};
+  return {t:"🏕️ 캠프 미연결",cls:""};
+}
+function renderCampBadge(){
+  var pill=$("campPill"),btn=$("campBtn");if(!pill)return;
+  var s=campStateInfo();
+  pill.textContent=s.t;pill.className="pill"+(s.cls?" "+s.cls:"");
+  pill.title=camp.lastErr||(camp.state==="none"?"캠프 입실 현황의 휴가 복귀자 명단을 달력에 표시하려면 연결하세요.":"캠프 휴가 복귀자 연동 상태");
+  if(btn)btn.title=camp.token?"캠프 입실 현황과 연결되어 있습니다. 눌러서 관리하세요.":"캠프 입실 현황의 휴가 복귀자 명단을 달력에 연동합니다.";
+}
+function campHelpText(){
+  var up=campUpcoming().length,tot=((camp.cache&&camp.cache.returns)||[]).length;
+  if(camp.state==="synced")return "연결됨 · 마지막 동기화 "+(camp.lastAt||"—")+" · 휴가 복귀자 "+tot+"명(다가오는 "+up+"명)을 달력에 표시하고 있습니다. [지금 동기화]로 최신 명단을 다시 받을 수 있습니다.";
+  if(camp.state==="reauth")return "캠프 로그인이 만료되었습니다(약 6시간). 저장된 복귀자 명단"+(camp.cache?" ("+tot+"명)은 그대로 달력에 표시하고 있습니다.":"은 없습니다.")+"\n비밀번호를 다시 입력하고 [연결 및 동기화]를 눌러 주세요.";
+  if(camp.state==="offline"||camp.state==="error")return "지금 캠프에 연결하지 못했습니다"+(camp.lastErr?" ("+camp.lastErr+")":"")+". 저장된 명단"+(camp.cache?"은 그대로 달력에 표시합니다.":"이 없습니다.")+"\n잠시 후 [지금 동기화]를 다시 눌러 보세요.";
+  if(camp.state==="syncing")return "캠프 명단을 동기화하는 중...";
+  return "아직 캠프 입실 현황에 연결되지 않았습니다. 캠프 관리자 비밀번호로 한 번 연결하면 휴가 복귀자(복귀 예정일) 명단이 달력에 자동으로 표시됩니다.\n비밀번호는 저장하지 않으며, 연결 토큰(약 6시간 유효)과 마지막으로 받은 명단만 이 브라우저에 보관합니다.";
+}
+function setCampMsg(t,kind){var el=$("campMsg");if(!el)return;el.textContent=t||"";el.className="msg"+(kind?" "+kind:"")}
+function renderCampPreview(){
+  var el=$("campPreview");if(!el)return;
+  if(!camp.cache){el.innerHTML='<div class="camp-pv-empty">연결하면 다가오는 복귀자 명단이 여기에 표시됩니다.</div>';return}
+  var all=camp.cache.returns||[],up=campUpcoming();
+  var h='<div class="camp-pv-h">🛬 다가오는 복귀자 <b>'+up.length+'명</b><span class="camp-pv-note">전체 복귀자 '+all.length+'명 · 동기화 '+(camp.cache.syncedLocal||camp.lastAt||"—")+(camp.state!=="synced"?" · 캐시":"")+'</span></div>';
+  if(up.length){
+    h+='<div class="camp-pv-list">'+up.map(function(r){
+      var dd=campDayDiff(r.returnDate);
+      return '<div class="camp-pv-row"><span class="camp-dday'+(dd===0?" today":"")+'">'+esc(campDDay(r.returnDate))+'</span><b>'+esc(r.name)+'</b>'
+        +(campRole(r)?'<span class="camp-role">'+esc(campRole(r))+'</span>':"")
+        +(r.team?'<span class="camp-role">'+esc(r.team)+'</span>':"")
+        +'<span class="camp-loc">🏠 '+esc(campLoc(r)||"—")+'</span>'
+        +'<span class="camp-dep">✈️ 출발 '+(r.departDate?esc(shortDate(r.departDate)):"—")+' · 🛬 '+esc(shortDate(r.returnDate))+'</span></div>';
+    }).join("")+'</div>';
+  }else{
+    h+='<div class="camp-pv-empty">다가오는 복귀 예정자가 없습니다.'+(all.length?" (지난 복귀 "+all.length+"명은 달력에 표시됩니다.)":"")+'</div>';
+  }
+  var starts=campFutureStarts(),homes=((camp.cache.goHome)||[]).filter(function(x){return x.departDate>=today()});
+  if(starts.length||homes.length)h+='<div class="camp-pv-note" style="margin-top:8px">✈️ 휴가 출발 예정 '+starts.length+'명 · 🚪 귀임(퇴실) 예정 '+homes.length+'명</div>';
+  el.innerHTML=h;
+}
+function openCampDlg(){
+  $("campUrlInput").value=camp.url||CAMP_DEFAULT_URL;
+  $("campPwInput").value="";
+  setCampMsg(campHelpText());
+  renderCampPreview();
+  var d=$("campDlg");if(d.showModal)d.showModal();else d.setAttribute("open","");
+}
+function closeCampDlg(){var d=$("campDlg");if(d.close)d.close();else d.removeAttribute("open")}
+$("campBtn").onclick=openCampDlg;
+$("campPill").onclick=openCampDlg;
+$("campClose").onclick=closeCampDlg;
+$("campX").onclick=closeCampDlg;
+$("campConnect").onclick=function(){
+  var u=$("campUrlInput").value.trim(),pw=$("campPwInput").value;
+  if(!apiUrlOk(u)){setCampMsg("주소 형식이 올바르지 않습니다.\nhttps://script.google.com/macros/s/…/exec 형태로 붙여넣으세요.","err");return}
+  if(!pw){setCampMsg("캠프 관리자 비밀번호를 입력하세요. (비밀번호는 저장하지 않습니다)","err");return}
+  var btn=this;btn.disabled=true;$("campSync").disabled=true;$("campClear").disabled=true;$("campUrlInput").disabled=true;$("campPwInput").disabled=true;
+  setCampMsg("캠프에 연결하는 중... 한 번에 몇 초 걸립니다.");
+  var prevState=camp.state;camp.state="syncing";renderCampBadge();
+  campPost(u,{a:"login",password:pw}).then(function(j){
+    if(j.ok!==true){var e=new Error(j.message||j.error||"로그인에 실패했습니다.");e.code=j.error||"login_failed";throw e}
+    if(!j.token){var e2=new Error("캠프에서 로그인 토큰을 받지 못했습니다.");e2.code="no_token";throw e2}
+    camp.url=u;camp.token=j.token;camp.lastErr="";
+    lsSetStr(CAMP_LS.url,u);lsSetStr(CAMP_LS.token,j.token);   /* 토큰만 저장. 비밀번호는 저장하지 않는다. */
+    $("campPwInput").value="";
+    return campFetchList(u,j.token).then(function(cache){return {cache:cache}},function(e){return {error:e}});
+  }).then(function(r){
+    if(r&&r.cache){
+      camp.cache=r.cache;camp.state="synced";camp.lastAt=hhmm();camp.lastErr="";campSaveCache();
+      renderCampBadge();render();
+      setCampMsg("연결 성공 · 휴가 복귀자 "+(camp.cache.returns||[]).length+"명(다가오는 "+campUpcoming().length+"명)을 달력에 표시했습니다.\n비밀번호는 저장하지 않았고 연결 토큰만 이 브라우저에 보관합니다(약 6시간 유효).","ok");
+      renderCampPreview();
+    }else if(r&&r.error){
+      var e3=r.error;
+      camp.state=(e3.code==="unauthorized")?"reauth":(camp.cache?"offline":"error");camp.lastErr=e3.message||"";
+      renderCampBadge();render();renderCampPreview();
+      setCampMsg("로그인은 되었지만 명단을 불러오지 못했습니다: "+(e3.message||"")+"\n토큰은 저장했습니다. 잠시 후 [지금 동기화]를 눌러 주세요.","err");
+    }
+  }).catch(function(e){
+    var code=e&&e.code;
+    if(code==="unauthorized"){camp.state="reauth"}else{camp.state=prevState}
+    if(camp.state!=="synced"&&camp.state!=="none")camp.lastErr=(e&&e.message)||"";
+    renderCampBadge();render();renderCampPreview();
+    var msg="연결하지 못했습니다: "+((e&&e.message)||"알 수 없는 오류")+"\n비밀번호는 저장하지 않았습니다.";
+    if(code==="bad_password")msg+="\n(5회 연속 틀리면 10분간 잠깁니다.)";
+    if(code==="locked")msg+="\n잠금이 풀린 뒤 다시 시도하세요.";
+    setCampMsg(msg,"err");
+  }).then(function(){
+    btn.disabled=false;$("campSync").disabled=false;$("campClear").disabled=false;$("campUrlInput").disabled=false;$("campPwInput").disabled=false;
+  });
+};
+$("campSync").onclick=function(){
+  if(!camp.token){setCampMsg("아직 캠프에 연결되지 않았습니다. 비밀번호를 입력하고 [연결 및 동기화]를 누르세요.","err");return}
+  var u=$("campUrlInput").value.trim();if(!apiUrlOk(u)){setCampMsg("주소 형식이 올바르지 않습니다.","err");return}
+  if(u!==camp.url){camp.url=u;lsSetStr(CAMP_LS.url,u)}
+  var btn=this;btn.disabled=true;$("campConnect").disabled=true;$("campClear").disabled=true;
+  setCampMsg("캠프 명단을 불러오는 중...");
+  camp.state="syncing";renderCampBadge();
+  campFetchList(camp.url,camp.token).then(function(cache){
+    camp.cache=cache;camp.state="synced";camp.lastAt=hhmm();camp.lastErr="";campSaveCache();
+    renderCampBadge();render();
+    setCampMsg("동기화 완료 · 휴가 복귀자 "+(cache.returns||[]).length+"명(다가오는 "+campUpcoming().length+"명)을 달력에 반영했습니다.","ok");
+    renderCampPreview();
+  }).catch(function(e){
+    var code=e&&e.code;
+    if(code==="unauthorized")camp.state="reauth";else camp.state=camp.cache?"offline":"error";
+    camp.lastErr=(e&&e.message)||"";renderCampBadge();render();
+    if(code==="unauthorized")setCampMsg("캠프 로그인이 만료되었습니다(약 6시간).\n비밀번호를 다시 입력하고 [연결 및 동기화]를 눌러 주세요. 저장된 복귀자 명단은 그대로 달력에 표시하고 있습니다.","err");
+    else setCampMsg("동기화하지 못했습니다: "+camp.lastErr+"\n저장된 명단은 그대로 유지합니다.","err");
+    renderCampPreview();
+  }).then(function(){btn.disabled=false;$("campConnect").disabled=false;$("campClear").disabled=false});
+};
+$("campClear").onclick=function(){
+  if(camp.state==="none"&&!camp.cache&&!camp.token){setCampMsg("연결된 캠프가 없습니다.");return}
+  if(!confirm("캠프 연동을 해제할까요?\n이 브라우저에 저장된 연결 토큰과 캐시된 복귀자 명단을 지웁니다. 캠프 입실 현황 데이터는 그대로입니다."))return;
+  lsDelKey(CAMP_LS.token);lsDelKey(CAMP_LS.cache);lsDelKey(CAMP_LS.url);
+  camp.url=CAMP_DEFAULT_URL;camp.token="";camp.cache=null;camp.state="none";camp.lastAt="";camp.lastErr="";
+  $("campUrlInput").value=CAMP_DEFAULT_URL;$("campPwInput").value="";
+  renderCampBadge();render();renderCampPreview();setCampMsg("캠프 연동을 해제했습니다. 캐시된 복귀자 명단도 이 브라우저에서 지웠습니다.","ok");
+};
+function campAutoSync(){
+  if(!camp.token){camp.state="none";renderCampBadge();return Promise.resolve(null)}
+  camp.state="syncing";renderCampBadge();
+  return campFetchList(camp.url,camp.token).then(function(cache){
+    camp.cache=cache;camp.state="synced";camp.lastAt=hhmm();camp.lastErr="";campSaveCache();
+    renderCampBadge();render();
+    return cache;
+  }).catch(function(e){
+    var code=e&&e.code;
+    if(code==="unauthorized")camp.state="reauth";else camp.state=camp.cache?"offline":"error";
+    camp.lastErr=(e&&e.message)||"";renderCampBadge();render();
+    return null;
+  });
+}
+campLoadCache();
+
 init();
+campAutoSync();
 })();
 </script>
 </body>
