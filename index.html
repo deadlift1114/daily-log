@@ -311,7 +311,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 <tr class="r-team" style="height:18.75pt"><td colspan="6" class="c-team"><span class="c-team-lb">팀명(파트명) : </span><input id="rTeam" type="text" value="관리재경팀 캠프운영파트" aria-label="팀명(파트명)" autocomplete="off"></td></tr>
 <tr class="r-date" style="height:18.75pt"><td colspan="2" class="c-lbl">   일      자 : </td><td colspan="6" class="c-date"><input id="rDate" type="date" aria-label="일자"></td></tr>
 <tr class="r-wx" style="height:18.75pt"><td colspan="2" class="c-lbl c-wxlbl">  날      씨 :</td><td colspan="7" class="c-wx"><input id="rWeather" type="text" aria-label="날씨" autocomplete="off"></td><td class="c-wxline"></td><td class="c-wxline"></td></tr>
-<tr class="r-head" style="height:24.75pt"><td colspan="2" class="c-whead">공종</td><td colspan="10" class="c-whead">전일 주요작업<button class="btn no-print wcopy-btn" id="copyTodayToPrev" type="button" title="현재 날짜의 금일 주요작업을 전일 주요작업으로 복사">◀ 금일→전일 복사</button></td><td colspan="10" class="c-whead">금일 주요작업</td></tr>
+<tr class="r-head" style="height:24.75pt"><td colspan="2" class="c-whead">공종</td><td colspan="10" class="c-whead">전일 주요작업<button class="btn no-print wcopy-btn" id="copyTodayToPrev" type="button" title="현재 날짜의 금일 주요작업을 전일 주요작업으로 복사">◀ 금일→전일 복사</button></td><td colspan="10" class="c-whead">금일 주요작업<button class="btn no-print wcopy-btn" id="copyPrevToToday" type="button" title="현재 날짜의 전일 주요작업을 금일 주요작업으로 복사">전일→금일 복사 ▶</button></td></tr>
 </tbody>
 <tbody id="workBody"></tbody>
 <tbody id="tbMid">
@@ -1910,20 +1910,38 @@ function loadReport(d){
  var reportAll=reportRead();
  var r=reportAll[d]||reportDefault(d);
  if(!r.water)r.water={};
- if(!r.water["전일 합계"]){var prior=reportAll[addDays(d,-1)];if(prior&&prior.water)r.water["전일 합계"]=prior.water["합계"]||prior.water["전일 합계"]||"";}
+ if(!r.water["전일 합계"]){var wh=findPrevReport(d,reportAll,function(x){return x.water&&(String(x.water["합계"]||"").trim()||String(x.water["전일 합계"]||"").trim())});if(wh)r.water["전일 합계"]=wh.report.water["합계"]||wh.report.water["전일 합계"]||"";}
  if(autoCarryPrevWorks(d,r,reportAll)){r.updatedAt=new Date().toISOString();reportAll[d]=r;try{localStorage.setItem(reportKey,JSON.stringify(reportAll))}catch(e){}}
  setVal("rDate",d);setVal("rTeam",r.team||"관리재경팀 캠프운영파트");setVal("rWeather",weatherTextOf(r));
  renderWorkRows(r);syncStaffInputs(r);staffTotals();renderLabor(r);renderWater(r);syncEquipment(r);calcEnginePumpTotal();dtFitAll();
  if(!weatherTextOf(r).trim()&&!r.wxTried)fetchAutoWeather(d);
 }
-/* 새 날짜 자동 이월: 오늘(또는 미래 날짜)의 전일 주요작업이 완전히 비어 있고 어제(d-1) 저장본의 금일 주요작업이 있으면 채워 준다 (이미 prev에 내용이 있으면 절대 덮어쓰지 않음) */
+/* d 이전(YYYY-MM-DD) 가장 최근 작성일 찾기 — 금요일·격주 토요일 휴무처럼 건너뛴 날이 있어도 직전 작성일을 끌어온다 */
+function isReportDateKey(k){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return false;var d=toD(k);return !isNaN(d.getTime())&&fmt(d)===k}
+function findPrevReport(d,all,pred){
+ var best=null,keys=Object.keys(all||{});
+ keys.forEach(function(k){
+  if(!isReportDateKey(k)||k>=d)return;
+  var r=all[k];if(!r||typeof r!=="object")return;
+  if(pred&&!pred(r))return;
+  if(!best||k>best.date)best={date:k,report:r};
+ });
+ return best;
+}
+function staffHasData(st){
+ if(!st||typeof st!=="object")return false;
+ return ["TCN","IRAQ"].some(function(n){var a=st[n]||{};return ["total","출근","결근","기타"].some(function(row){return (a[row]||[]).some(function(v){return Number(v||0)>0})})});
+}
+/* 새 날짜 자동 이월: 오늘(또는 미래 날짜)의 전일 주요작업이 완전히 비어 있고 d 이전 가장 최근 작성일의 금일 주요작업이 있으면 채워 준다 (이미 prev에 내용이 있으면 절대 덮어쓰지 않음) */
 function autoCarryPrevWorks(d,r,all){
  if(d<today())return false;
  var keys=WORK_BLOCKS.map(function(b){return b.key});
  var hasPrev=false;
  keys.forEach(function(k){var w=(r.works||{})[k]||{};if(String(w.prev||"").trim())hasPrev=true});
  if(hasPrev)return false;
- var prior=all[addDays(d,-1)];if(!prior||!prior.works)return false;
+ var hit=findPrevReport(d,all,function(x){return WORK_BLOCKS.some(function(b){return String((((x.works||{})[b.key]||{}).today)||"").trim()})});
+ if(!hit)return false;
+ var prior=hit.report;
  var moved=false;r.works=r.works||{};
  keys.forEach(function(k){var tw=String(((prior.works||{})[k]||{}).today||"").replace(/\n+$/,"");if(tw.trim()){r.works[k]=r.works[k]||{};r.works[k].prev=tw;moved=true}});
  return moved;
@@ -1937,6 +1955,19 @@ function copyTodayToPrev(){
  if(anyPrev&&!confirm("이미 입력된 전일 주요작업이 있습니다.\n금일 주요작업으로 덮어쓸까요?"))return;
  var all=reportRead(),r=all[d]||reportDefault(d);r.works=r.works||{};
  data.forEach(function(x){var t=x.today.slice();while(t.length&&!String(t[t.length-1]||"").trim())t.pop();r.works[x.b.key]=r.works[x.b.key]||{};r.works[x.b.key].prev=t.join("\n")});
+ r.updatedAt=new Date().toISOString();all[d]=r;
+ try{localStorage.setItem(reportKey,JSON.stringify(all))}catch(e){}
+ loadReport(d);reportSave();
+}
+/* ▶ 전일→금일 복사: 현재 날짜의 전일 주요작업 전 섹션을 금일 주요작업으로 그대로 복사 */
+function copyPrevToToday(){
+ var d=$("rDate").value||today(),data=workDomData();
+ var anyPrev=data.some(function(x){return x.prev.some(function(s){return String(s||"").trim()})});
+ if(!anyPrev){alert("복사할 전일 주요작업 내용이 없습니다.");return}
+ var anyToday=data.some(function(x){return x.today.some(function(s){return String(s||"").trim()})});
+ if(anyToday&&!confirm("금일 주요작업에 이미 작성된 내용이 있습니다. 전일 내용으로 덮어쓸까요?"))return;
+ var all=reportRead(),r=all[d]||reportDefault(d);r.works=r.works||{};
+ data.forEach(function(x){var p=x.prev.slice();while(p.length&&!String(p[p.length-1]||"").trim())p.pop();r.works[x.b.key]=r.works[x.b.key]||{};r.works[x.b.key].today=p.join("\n")});
  r.updatedAt=new Date().toISOString();all[d]=r;
  try{localStorage.setItem(reportKey,JSON.stringify(all))}catch(e){}
  loadReport(d);reportSave();
@@ -1996,8 +2027,9 @@ function initReport(){
   $("rosterList").addEventListener("input",function(e){var t=e.target;if(t.matches&&t.matches("input[data-ri]")){var r=rosterEdit[+t.dataset.ri];if(r)r.val=t.value}});
  }
  $("copyTodayToPrev").onclick=copyTodayToPrev;
- $("copyYesterday").onclick=function(){var d=$("rDate").value,prev=addDays(d,-1),old=reportRead()[prev];if(!old){alert("어제 작업일보 저장 자료가 없습니다.");return}Object.keys(old.works||{}).forEach(function(k){var w=old.works[k]||{};appendWork(k,"prev",w.today||"")});reportSave()};
- $("copyStaff").onclick=function(){var d=addDays($("rDate").value,-1),old=reportRead()[d];if(!old||!old.staff){alert("전일 인원 자료가 없습니다.");return}["TCN","IRAQ"].forEach(function(n){var st=old.staff[n]||{};for(var i=0;i<7;i++){var p=Number((st["출근"]||[])[i]||0),a=Number((st["결근"]||[])[i]||0),o=Number((st["기타"]||[])[i]||0);var t=(st.total&&st.total[i]!=null)?Number(st.total[i]):p+a+o;setVal("t_"+n+"_"+i,t>0?String(t):"");setVal("s_"+n+"_출근_"+i,p>0?String(p):"");setVal("s_"+n+"_결근_"+i,a>0?String(a):"");setVal("s_"+n+"_기타_"+i,o>0?String(o):"")}});staffTotals();reportSave()};
+ $("copyPrevToToday").onclick=copyPrevToToday;
+ $("copyYesterday").onclick=function(){var d=$("rDate").value,all=reportRead(),hit=findPrevReport(d,all,function(x){var w=x.works||{};return Object.keys(w).some(function(k){return String(w[k]&&w[k].today||"").trim()})});if(!hit){alert(findPrevReport(d,all)?"이전 작성 자료에 금일 주요작업 내용이 없습니다.":"이전 작성 자료가 없습니다.");return}Object.keys(hit.report.works||{}).forEach(function(k){var w=hit.report.works[k]||{};appendWork(k,"prev",w.today||"")});reportSave();alert(hit.date+" 자료를 불러왔습니다.")};
+ $("copyStaff").onclick=function(){var d=$("rDate").value,all=reportRead(),hit=findPrevReport(d,all,function(x){return staffHasData(x.staff)});if(!hit){alert(findPrevReport(d,all)?"이전 작성 자료에 인원 기록이 없습니다.":"이전 작성 자료가 없습니다.");return}var old=hit.report;["TCN","IRAQ"].forEach(function(n){var st=old.staff[n]||{};for(var i=0;i<7;i++){var p=Number((st["출근"]||[])[i]||0),a=Number((st["결근"]||[])[i]||0),o=Number((st["기타"]||[])[i]||0);var t=(st.total&&st.total[i]!=null)?Number(st.total[i]):p+a+o;setVal("t_"+n+"_"+i,t>0?String(t):"");setVal("s_"+n+"_출근_"+i,p>0?String(p):"");setVal("s_"+n+"_결근_"+i,a>0?String(a):"");setVal("s_"+n+"_기타_"+i,o>0?String(o):"")}});staffTotals();reportSave()};
  $("reportLoad").onclick=function(){var d=$("rDate").value,prior=addDays(d,-1),todayItems=state.items.filter(function(x){return x.cat==="work"&&!x.deletedAt&&x.date===d}),priorItems=state.items.filter(function(x){return x.cat==="work"&&!x.deletedAt&&x.date===prior});
  function line(x){var part=x.tags&&x.tags[0]||"기타";return "["+part+"] "+x.title+(x.memo?"\n"+x.memo:"")+" ("+stOf(x.status).label+")"}
  var map={"전기":"전기","배관":"설비","열원장치":"설비","영선":"설비","부르즈 한화":"Burj","정수장":"정수장"};
