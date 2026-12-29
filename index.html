@@ -452,8 +452,9 @@ table.dt-sheet .dt-part-v>.drv{display:block;width:100%;text-align:center}
 .dt-sheet .r-wx td{border-bottom:0.75pt solid #000}
 .dt-sheet .r-wx .c-lbl{border-bottom:0.75pt solid #000}
 .dt-sheet .c-wxline{border:0;border-bottom:0.75pt solid #000}
-/* 결재란 — 원본 엑셀 그림(결/재 세로 · 담당/검토/승인 3행 4열, 1/3 헤더) 그대로 */
-.ap-box{position:absolute;left:71.70%;top:7.6pt;width:27.15%;height:83.9pt;display:grid;grid-template-columns:1fr 2fr 2fr 2fr;background:#fff;border:0.75pt solid #000;box-sizing:border-box;font-family:"굴림체","Gulim","맑은 고딕","Noto Sans CJK KR",sans-serif;font-weight:700;color:#000;z-index:2;line-height:1}
+/* 결재란 — 원본 엑셀 그림(결/재 세로 · 담당/검토/승인 3행 4열, 1/3 헤더) 그대로
+   상단 영역(r-title 41.25pt + r-team·r-date·r-wx 16pt×3 = 89.25pt = 119px) 안에 들어가고 r-head(공종/전일/금일) 상단 테두리와 8.85px 여유(겹침 0) */
+.ap-box{position:absolute;left:71.70%;top:7.6pt;width:27.15%;height:75pt;display:grid;grid-template-columns:1fr 2fr 2fr 2fr;background:#fff;border:0.75pt solid #000;box-sizing:border-box;font-family:"굴림체","Gulim","맑은 고딕","Noto Sans CJK KR",sans-serif;font-weight:700;color:#000;z-index:2;line-height:1}
 .ap-gj{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12pt;line-height:1.25}
 .ap-col{display:flex;flex-direction:column;min-width:0;border-left:0.75pt solid #000}
 .ap-hd{flex:0 0 33.33%;display:flex;align-items:center;justify-content:center;border-bottom:0.75pt solid #000;font-size:12pt;line-height:1}
@@ -1681,12 +1682,15 @@ function fitReportZoom(){
  var sc=$("reportScroll"),sh=$("reportSheet"),tbl=$("reportTbl");if(!sc||!sh||!tbl)return;
  if(!sc.clientWidth||sc.clientWidth<10)return;
  sh.style.setProperty("--sz","1");
- var rct=tbl.getBoundingClientRect(), tw=rct.width||1016.17, th=rct.height||1;
+ document.querySelectorAll("#workBody textarea,#laborBody textarea").forEach(dtFitTa); /* 실제 내용(노무 특기사항 줄 수·줄바꿈으로 자동 확장된 작업행) 높이를 먼저 반영한 뒤 측정 */
+ var rct=tbl.getBoundingClientRect(), tw=rct.width||1016.17;
+ var th=Math.max(Math.ceil(rct.height||0),tbl.scrollHeight||0)||1; /* 렌더링된 실제 표 높이(노무 특기사항·Drain water·엔진펌프 포함) */
  var pk=tbl.querySelector("#laborBody tr.labor-pick-tr");if(pk&&pk.offsetHeight)th-=pk.offsetHeight; /* 화면 전용 입력 바(.no-print)는 인쇄 높이에서 제외 */
  var z=Math.min(1,(sc.clientWidth||1016.17)/tw);
  sh.style.setProperty("--sz",z.toFixed(4));
  var pw=(198/25.4)*96, ph=(287/25.4)*96; /* @page 여백 5mm 6mm → 인쇄 가능 198mm × 287mm */
- var pz=Math.min(pw/tw,ph/th)*0.997;
+ var safe=(5/25.4)*96; /* 세로 안전 여유 5mm — 브라우저·프린터 오차에도 마지막 엔진펌프 행이 2페이지로 넘어가지 않게 */
+ var pz=Math.min((pw/tw)*0.997,(ph-safe)/th); /* 가로 배율 vs 세로 배율 중 작은 값 */
  sh.style.setProperty("--pz",pz.toFixed(4));
 }
 function dtFitAll(){document.querySelectorAll("#workBody textarea,#laborBody textarea").forEach(dtFitTa);fitAllNums();fitReportZoom()}
@@ -2011,6 +2015,7 @@ function laborAddLine(){
  if(cur&&!/\n$/.test(cur))cur+="\n";
  ta.value=cur+line;
  dtFitTa(ta);
+ fitReportZoom();
  reportSave();
  laborPickReset();
  var first=$("dlReason");if(first)first.focus();
@@ -2189,7 +2194,7 @@ function initReport(){
    if(w&&w.indexOf("엔진펌프_")===0)calcEnginePumpTotal();
    if(t.matches&&t.matches(".wn,.dw-in,.ep-in"))fitNum(t);
    if(t.id==="tcnPartWtp"||t.id==="tcnPartMaint")partNorm(t);
-   if(t.matches&&t.matches("#workBody textarea,#laborBody textarea"))dtFitTa(t);
+   if(t.matches&&t.matches("#workBody textarea,#laborBody textarea")){dtFitTa(t);fitReportZoom();}
    if(t.closest&&t.closest("#workBody"))syncWorkDom();
   });
   sh.addEventListener("change",function(e){
