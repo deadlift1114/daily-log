@@ -1678,7 +1678,16 @@ function setVal(id,v){var el=$(id);if(el)el.value=v==null?"":v}
 /* ---- 원본 엑셀 Daily 시트 실측 값 (열 너비 22열 · 행 높이 18.75pt 기준, 제목행 41.25pt · 41행 4.95pt · 65행 26.4pt) ---- */
 var DT_BTH="0.75pt solid #000", DT_BHR="0.45pt solid #444";
 function dtBorder(t,b,l,r){var s="";if(t)s+="border-top:"+t+";";if(b)s+="border-bottom:"+b+";";if(l)s+="border-left:"+l+";";if(r)s+="border-right:"+r+";";return s}
-function dtFitTa(el){try{el.style.height="auto";el.style.height=(el.scrollHeight+1)+"px"}catch(e){}}
+function dtFitTa(el){
+ try{
+  el.style.height="auto";
+  if(el.closest&&el.closest("#workBody")){
+   el.style.lineHeight="";var L=parseFloat(getComputedStyle(el).lineHeight)||16.43,sh=el.scrollHeight;
+   var n=Math.max(1,Math.round(sh/L)),H=sh+1;
+   el.style.lineHeight=(Math.floor(H/n*1000)/1000)+"px";el.style.height=H+"px"; /* 작업행 글자를 칸 세로 정중앙으로 — 줄 높이를 칸 높이÷줄 수로 맞춰 위·아래 여백을 같게(행 높이는 그대로) */
+  } else el.style.height=(el.scrollHeight+1)+"px";
+ }catch(e){}
+}
 function fitReportZoom(){
  var sc=$("reportScroll"),sh=$("reportSheet"),tbl=$("reportTbl");if(!sc||!sh||!tbl)return;
  if(!sc.clientWidth||sc.clientWidth<10)return;
