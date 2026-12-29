@@ -292,7 +292,6 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
   <button class="btn" id="reportLoad">📅 일정에서 자동 불러오기</button>
   <button class="btn" id="copyYesterday">전일 ← 어제 금일작업 복사</button>
   <button class="btn" id="copyStaff">전일 인원 복사</button>
-  <button class="btn" id="addLabor">＋ 특기사항 행 추가</button>
   <button class="btn" id="rosterBtn" type="button">👥 명단 관리</button>
   <button class="btn pri" id="reportPrint">🖨️ 작업일보 인쇄 / PDF</button>
  </div><div class="report-scroll" id="reportScroll">
@@ -305,7 +304,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
   <div class="ap-col"><div class="ap-hd">승 인</div><div class="ap-sign"></div></div>
  </div>
 <table class="dt-sheet" id="reportTbl">
-<colgroup><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.5552%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:3.2475%"><col style="width:9.4472%"><col style="width:4.3480%"><col style="width:4.4852%"></colgroup>
+<colgroup><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.5552%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:4.3480%"><col style="width:3.0%"><col style="width:10.4%"><col style="width:4.3480%"><col style="width:3.7799%"></colgroup>
 <tbody id="tbTop">
 <tr class="r-title" style="height:41.25pt"><td colspan="22" class="c-title">작 업 일 보(Maintenance &amp; WTP)</td></tr>
 <tr class="r-team" style="height:18.75pt"><td colspan="6" class="c-team"><span class="c-team-lb">팀명(파트명) : </span><input id="rTeam" type="text" value="관리재경팀 캠프운영파트" aria-label="팀명(파트명)" autocomplete="off"></td></tr>
@@ -319,8 +318,8 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 <tr style="height:18.75pt"><td colspan="18" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.75pt solid #000;border-bottom:0.5pt solid #000;border-left:0.75pt solid #000;border-right:0.75pt solid #000">TCN 출력현황</td><td colspan="4" class="gap"></td></tr>
 <tr style="height:18.75pt"><td colspan="2" rowspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">구분</td><td colspan="6" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">STAFF</td><td colspan="8" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">LABOR</td><td colspan="2" rowspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000">합계</td><td colspan="4" class="gap"></td></tr>
 <tr style="height:18.75pt"><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">Supervisor</td><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">Engineer</td><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">Admin</td><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">Operator</td><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">Foreman</td><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">Skilled</td><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">Unskilled</td><td colspan="4" class="gap"></td></tr>
-<tr style="height:18.75pt"><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">출근</td><td colspan="2" style="font-size:11pt;text-align:left;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_출근_0" aria-label="TCN 출근 0"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_출근_1" aria-label="TCN 출근 1"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_출근_2" aria-label="TCN 출근 2"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_출근_3" aria-label="TCN 출근 3"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_출근_4" aria-label="TCN 출근 4"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_출근_5" aria-label="TCN 출근 5"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_출근_6" aria-label="TCN 출근 6"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><span class="drv" data-rowtotal="TCN-출근"></span></td><td colspan="4" class="gap"></td></tr>
-<tr style="height:18.75pt"><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">결근</td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_결근_0" aria-label="TCN 결근 0"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_결근_1" aria-label="TCN 결근 1"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_결근_2" aria-label="TCN 결근 2"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_결근_3" aria-label="TCN 결근 3"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_결근_4" aria-label="TCN 결근 4"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_결근_5" aria-label="TCN 결근 5"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_결근_6" aria-label="TCN 결근 6"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><span class="drv" data-rowtotal="TCN-결근"></span></td><td colspan="4" class="gap"></td></tr>
+<tr style="height:18.75pt"><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">출근</td><td colspan="2" style="font-size:11pt;text-align:left;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_출근_0" aria-label="TCN 출근 0"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_출근_1" aria-label="TCN 출근 1"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_출근_2" aria-label="TCN 출근 2"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_출근_3" aria-label="TCN 출근 3"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_출근_4" aria-label="TCN 출근 4"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_출근_5" aria-label="TCN 출근 5"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_출근_6" aria-label="TCN 출근 6"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><span class="drv" data-rowtotal="TCN-출근"></span></td><td colspan="1" class="gap"></td><td class="dt-part-lb" style="font-size:11pt;text-align:center;background:#d9d9d9;border-top:0.75pt solid #000;border-bottom:0.75pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">WTP</td><td style="font-size:11pt;text-align:center;border-top:0.75pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="tcnPartWtp" aria-label="WTP 인원"></td><td colspan="1" class="gap"></td></tr>
+<tr style="height:18.75pt"><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">결근</td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_결근_0" aria-label="TCN 결근 0"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_결근_1" aria-label="TCN 결근 1"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_결근_2" aria-label="TCN 결근 2"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_결근_3" aria-label="TCN 결근 3"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_결근_4" aria-label="TCN 결근 4"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_결근_5" aria-label="TCN 결근 5"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_결근_6" aria-label="TCN 결근 6"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><span class="drv" data-rowtotal="TCN-결근"></span></td><td colspan="1" class="gap"></td><td class="dt-part-lb" style="font-size:11pt;text-align:center;background:#d9d9d9;border-top:0.75pt solid #000;border-bottom:0.75pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">Maintenance</td><td style="font-size:11pt;text-align:center;border-top:0.75pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="tcnPartMaint" aria-label="Maintenance 인원"></td><td colspan="1" class="gap"></td></tr>
 <tr style="height:18.75pt"><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">기타</td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_기타_0" aria-label="TCN 기타 0"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_기타_1" aria-label="TCN 기타 1"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_기타_2" aria-label="TCN 기타 2"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_기타_3" aria-label="TCN 기타 3"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_기타_4" aria-label="TCN 기타 4"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_기타_5" aria-label="TCN 기타 5"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in" type="number" min="0" step="1" id="s_TCN_기타_6" aria-label="TCN 기타 6"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><span class="drv" data-rowtotal="TCN-기타"></span></td><td colspan="1" class="gap"></td><td rowspan="2" style="font-size:11pt;text-align:center;background:#d9d9d9;border-top:0.75pt solid #000;border-bottom:0.75pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">결근및기타 </td><td rowspan="2" style="font-size:11pt;text-align:center;border-top:0.75pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><span class="drv" id="tcnAbsentOther"></span></td><td colspan="1" class="gap"></td></tr>
 <tr style="height:18.75pt"><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">합계</td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" id="t_TCN_0" aria-label="TCN 총원 0"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" id="t_TCN_1" aria-label="TCN 총원 1"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" id="t_TCN_2" aria-label="TCN 총원 2"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" id="t_TCN_3" aria-label="TCN 총원 3"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" id="t_TCN_4" aria-label="TCN 총원 4"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" id="t_TCN_5" aria-label="TCN 총원 5"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" id="t_TCN_6" aria-label="TCN 총원 6"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><span class="drv" data-rowtotal="TCN-합계"></span></td><td colspan="1" class="gap"></td><td colspan="1" class="gap"></td></tr>
 <tr style="height:4.95pt"><td style="font-size:11pt;font-weight:700;text-align:center"></td><td style="font-size:11pt;font-weight:700;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td style="font-size:11pt;text-align:center"></td><td colspan="1" class="gap"></td><td colspan="2" style="font-size:11pt;text-align:center;background:#fff;border-top:0.75pt solid #000;border-bottom:0.75pt solid #000"></td><td colspan="1" class="gap"></td></tr>
@@ -333,7 +332,9 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 <tr style="height:18.75pt"><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">합계</td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" id="t_IRAQ_0" aria-label="IRAQ 총원 0"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" id="t_IRAQ_1" aria-label="IRAQ 총원 1"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" id="t_IRAQ_2" aria-label="IRAQ 총원 2"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" id="t_IRAQ_3" aria-label="IRAQ 총원 3"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" id="t_IRAQ_4" aria-label="IRAQ 총원 4"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" id="t_IRAQ_5" aria-label="IRAQ 총원 5"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000"><input class="dt-in st-total" type="number" min="0" step="1" id="t_IRAQ_6" aria-label="IRAQ 총원 6"></td><td colspan="2" style="font-size:11pt;text-align:center;border-top:0.5pt solid #000;border-bottom:0.75pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000"><span class="drv" data-rowtotal="IRAQ-합계"></span></td><td colspan="4" class="gap"></td></tr>
 <tr style="height:18.6pt"><td colspan="4" style="font-size:11pt;font-weight:700;text-align:left;border-top:0.75pt solid #000;border-bottom:0.75pt solid #000">※ 노무 특기사항</td><td style="font-size:11pt;text-align:left"> </td><td colspan="17" class="gap"></td></tr>
 </tbody>
-<tbody id="laborBody"></tbody>
+<tbody id="laborBody">
+<tr class="labor-ta-tr" style="height:18.6pt"><td colspan="22" class="dt-labor-td"><textarea id="laborText" class="dt-labor-ta" rows="2" placeholder="노무 특기사항을 여러 줄로 자유롭게 입력하세요" aria-label="노무 특기사항"></textarea></td></tr>
+</tbody>
 <tbody id="tbWater">
 <tr style="height:18.75pt"><td colspan="22" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.75pt solid #000;border-bottom:0.5pt solid #000;border-left:0.75pt solid #000;border-right:0.75pt solid #000">정수처리 급수 현황 ( 전일 )</td></tr>
 <tr style="height:18.75pt"><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.75pt solid #000;border-right:0.5pt solid #000">구분</td><td colspan="4" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">음용수</td><td colspan="4" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">생활용수</td><td colspan="4" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">생수</td><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">공업용수</td><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">합계 </td><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.5pt solid #000">전일 합계 </td><td colspan="2" style="font-size:11pt;font-weight:700;text-align:center;background:#d9d9d9;border-top:0.5pt solid #000;border-bottom:0.5pt solid #000;border-left:0.5pt solid #000;border-right:0.75pt solid #000">원 수 </td></tr>
@@ -411,6 +412,21 @@ table.dt-sheet input[type=number]{-moz-appearance:textfield;appearance:textfield
 table.dt-sheet .dt-tx{width:100%;border:0;background:transparent;box-shadow:none;border-radius:0;padding:0 1px;margin:0;font:inherit;color:inherit;min-width:0;box-sizing:border-box;text-align:left}
 table.dt-sheet textarea.dt-tx{display:block;resize:none;overflow:hidden;line-height:1.12;white-space:pre-wrap;word-break:break-word;height:auto;min-height:14pt}
 table.dt-sheet input.dt-tx{display:block;height:100%}
+/* 작업일보 Burj·정수장 ▼ 전체 목록 드롭다운 (엑셀 스타일 · datalist 옵션을 필터링 없이 전부 표시) */
+table.dt-sheet td.dt-dlcell{position:relative;padding-right:17px!important}
+table.dt-sheet input.dt-tx::-webkit-calendar-picker-indicator{display:none!important;width:0!important;height:0!important;margin:0!important;padding:0!important;opacity:0!important}
+table.dt-sheet .dt-dlbtn{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:14px;height:15px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;border:1px solid #b9b9b9;border-radius:2px;background:#f3f3f3;color:#444;font-size:7px;line-height:1;cursor:pointer;min-height:0;z-index:2;box-sizing:border-box;font-family:Arial,sans-serif}
+table.dt-sheet .dt-dlbtn:hover,table.dt-sheet .dt-dlbtn:focus-visible{background:#fff1df;border-color:#d97706;color:#b45309;outline:none}
+.dt-dlmenu{position:fixed;z-index:99999;box-sizing:border-box;background:#fff;color:#111;border:1px solid #8b8b8b;border-radius:6px;box-shadow:0 10px 28px rgba(0,0,0,.28);font-family:"맑은 고딕","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif;font-size:12px;line-height:1.35;padding:3px;overflow-y:auto;overscroll-behavior:contain;text-align:left}
+.dt-dlmenu[hidden]{display:none!important}
+.dt-dlmenu .dt-dl-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 3px;border-bottom:1px solid #e5e7eb;margin-bottom:2px;font-size:10.5px;color:#6b7280;white-space:nowrap}
+.dt-dlmenu .dt-dl-clear{border:1px solid #d1d5db;background:#f9fafb;color:#374151;border-radius:4px;padding:1px 7px;font-size:11px;line-height:1.5;cursor:pointer;min-height:0;font-family:inherit;white-space:nowrap;margin:0}
+.dt-dlmenu .dt-dl-clear:hover{background:#fee2e2;border-color:#dc2626;color:#b91c1c}
+.dt-dlmenu .dt-dl-item{display:block;width:100%;box-sizing:border-box;text-align:left;border:0;background:transparent;color:#111;padding:4px 6px;border-radius:4px;font:inherit;font-size:12px;line-height:1.35;cursor:pointer;white-space:normal;word-break:break-word;min-height:0;margin:0}
+.dt-dlmenu .dt-dl-item:hover,.dt-dlmenu .dt-dl-item:focus{background:#e8f1ff;outline:none}
+.dt-dlmenu .dt-dl-item.cur{background:#fff1d6;font-weight:700;box-shadow:inset 3px 0 0 #d97706}
+.dt-dlmenu .dt-dl-chk{display:inline-block;width:13px;color:#b45309;font-weight:700}
+.dt-dlmenu .dt-dl-empty{padding:6px 8px;color:#6b7280}
 table.dt-sheet .drv{display:block;text-align:center}
 /* 상단 제목 · 팀명 · 일자 · 날씨 */
 .dt-sheet .c-title{font-size:18pt;font-weight:700;text-align:center;padding:0;letter-spacing:0}
@@ -428,15 +444,11 @@ table.dt-sheet .drv{display:block;text-align:center}
 .ap-col{display:flex;flex-direction:column;min-width:0;border-left:0.75pt solid #000}
 .ap-hd{flex:0 0 33.33%;display:flex;align-items:center;justify-content:center;border-bottom:0.75pt solid #000;font-size:12pt;line-height:1}
 .ap-sign{flex:1 1 auto}
-/* 노무 특기사항 3행 표 */
-.dt-sheet #laborBody tr.labor-tr td{padding:0 1px;border:0.5pt solid #000;background:#fff;position:relative}
-.dt-sheet #laborBody tr.labor-tr td.lr-l{border-left:0.75pt solid #000}
-.dt-sheet #laborBody tr.labor-tr td.lr-r{border-right:0.75pt solid #000}
-.dt-sheet #laborBody tr.labor-tr:first-child td{border-top:0.75pt solid #000}
-.dt-sheet #laborBody tr.labor-tr:last-child td{border-bottom:0.75pt solid #000}
-.dt-sheet #laborBody tr.labor-tr input{width:100%;border:0;background:transparent;box-shadow:none;padding:0 1px;font:inherit;color:inherit;text-align:left;min-width:0;height:100%;border-radius:0}
-.dt-sheet #laborBody tr.labor-tr td.lr-manual{padding-right:14px}
-.dt-sheet #laborBody .lr-del{position:absolute;right:0;top:50%;transform:translateY(-50%);padding:0 2px;font-size:8pt;line-height:1;border-radius:3px;min-height:0}
+/* 노무 특기사항 — 표 없이 자유롭게 여러 줄 입력하는 textarea (화면은 은은한 포커스만, 인쇄는 순백 위 글씨만) */
+.dt-sheet #laborBody tr.labor-ta-tr td.dt-labor-td{border:0!important;background:transparent!important;padding:4px 2px 8px;vertical-align:top;white-space:normal;overflow:visible}
+.dt-sheet #laborBody textarea.dt-labor-ta{display:block;width:100%;border:0;border-radius:4px;background:transparent;box-shadow:none;padding:2px 1px;margin:0;font:inherit;font-size:11pt;line-height:1.35;color:inherit;resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word;box-sizing:border-box;min-height:calc(2em * 1.35 + 4px)}
+.dt-sheet #laborBody textarea.dt-labor-ta::placeholder{color:#9aa0a6;font-size:10.5pt}
+.dt-sheet #laborBody textarea.dt-labor-ta:focus{outline:none;background:rgba(96,165,250,.08);box-shadow:0 0 0 1px rgba(96,165,250,.4)}
 /* 정수처리 급수 현황 · 엔진 펌프 — 밑줄 없이 숫자 길이에 따라 단위(통/톤/기)가 뒤로 밀림 */
 .dt-sheet .wl{display:flex;align-items:center;gap:1px;line-height:1.15;justify-content:center}
 .dt-sheet .wl span{font-size:10pt;flex:0 0 auto;white-space:pre}
@@ -470,6 +482,11 @@ table.dt-sheet .dt-in.dw-in:focus,table.dt-sheet .dt-in.wn:focus,table.dt-sheet 
  .report-sheet{padding:0!important;border:0!important;margin:0 auto!important;zoom:var(--pz,.637)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  table.dt-sheet td{overflow:visible}
  table.dt-sheet input,table.dt-sheet textarea{color:#111!important;font:inherit}
+ table.dt-sheet td.dt-dlcell{padding-right:3px!important}
+ table.dt-sheet .dt-dlbtn,.dt-dlmenu{display:none!important}
+ table.dt-sheet #laborBody tr.labor-ta-tr td.dt-labor-td{border:0!important;background:transparent!important;padding:4px 2px 6px!important}
+ table.dt-sheet #laborBody textarea.dt-labor-ta{background:transparent!important;box-shadow:none!important;border:0!important;padding:2px 1px!important;color:#111!important}
+ table.dt-sheet #laborBody textarea.dt-labor-ta::placeholder{color:transparent!important;opacity:0!important}
  .ap-box{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 /* 🏕️ 캠프 입실 현황(bncp-camp) 휴가 복귀자 연동 — 달력 위 읽기 전용 표시 */
@@ -1579,7 +1596,7 @@ var EQUIP_DEFAULT=[
  ["배분전반",81,79,71,29,59,61,59,59,30]
 ];
 function reportRead(){try{return JSON.parse(localStorage.getItem(reportKey)||"{}")}catch(e){return {}}}
-function reportDefault(d){return {date:d,team:"관리재경팀 캠프운영파트",weatherText:"",works:{},staff:{},labor:[],water:{},equipment:EQUIP_DEFAULT.map(function(a){return a.slice()})}}
+function reportDefault(d){return {date:d,team:"관리재경팀 캠프운영파트",weatherText:"",works:{},staff:{},labor:[],laborText:"",water:{},equipment:EQUIP_DEFAULT.map(function(a){return a.slice()})}}
 function reportCurrent(){
  var d=$("rDate").value||today(), all=reportRead(), r=all[d];
  if(!r)r=reportDefault(d);
@@ -1620,10 +1637,8 @@ function collectReport(){
   if(Array.isArray(r.works[k][side]))r.works[k][side]=r.works[k][side].join("\n").replace(/\n+$/,"");
  });});
  ["TCN","IRAQ"].forEach(function(n){r.staff[n]={};["total","출근","결근","기타"].forEach(function(row){r.staff[n][row]=[];for(var i=0;i<7;i++){var el=row==="total"?$("t_"+n+"_"+i):$("s_"+n+"_"+row+"_"+i);r.staff[n][row].push(Number((el&&el.value)||0))}})});
- document.querySelectorAll("#laborBody tr.labor-tr").forEach(function(tr){
-  function lf(k){var el=tr.querySelector('[data-lf="'+k+'"]');return el?el.value:""}
-  r.labor.push([lf("reason"),lf("type"),lf("unit"),lf("cnt"),lf("name"),lf("manual"),lf("note")]);
- });
+ r.staff.tcnParts={wtp:partVal($("tcnPartWtp")),maint:partVal($("tcnPartMaint"))};
+ var ltx=$("laborText");r.laborText=ltx?String(ltx.value||""):"";r.labor=[];
  document.querySelectorAll("#reportSheet [data-water]").forEach(function(x){r.water[x.dataset.water]=x.value});
  for(var i=0;i<4;i++){var a=[EQUIP_DEFAULT[i][0]];for(var j=0;j<9;j++){var el=document.querySelector('#tbEquip [data-eq-row="'+i+'"][data-eq-col="'+j+'"]');a.push(Number((el&&el.value)||0))}r.equipment.push(a)}
  return r;
@@ -1644,7 +1659,7 @@ function fitReportZoom(){
  var pz=Math.min(pw/tw,ph/th)*0.997;
  sh.style.setProperty("--pz",pz.toFixed(4));
 }
-function dtFitAll(){document.querySelectorAll("#workBody textarea").forEach(dtFitTa);fitAllNums();fitReportZoom()}
+function dtFitAll(){document.querySelectorAll("#workBody textarea,#laborBody textarea").forEach(dtFitTa);fitAllNums();fitReportZoom()}
 /* 원본 Daily 시트 6~32행 공종별 주요작업 구조: Burj 6행 / 전기 주간 4·야간 3 / 설비 주간 7·야간 3 / 정수장 4행 */
 var WORK_BLOCKS=[
  {key:"Burj",label:"(Burj)",sub:"",rows:6,grp:"Burj",labCols:2,list:"burj"},
@@ -1689,7 +1704,7 @@ function renderWorkRows(r){
    function wcell(side,arr){
     var lab=x.b.key+" "+(side==="prev"?"전일":"금일")+" "+i;
     var st=dtBorder(top,bot,DT_BTH,DT_BTH)+bg+"padding:0 3px;text-align:left;";
-    if(dl)return '<td colspan="10" style="'+st+'"><input type="text" class="dt-tx" list="'+dl+'" data-trade="'+esc(x.b.key)+'" data-side="'+side+'" data-line="'+i+'" value="'+esc(arr[i])+'" aria-label="'+esc(lab)+'"></td>';
+    if(dl)return '<td colspan="10" class="dt-dlcell" style="'+st+'"><input type="text" class="dt-tx" list="'+dl+'" autocomplete="off" data-trade="'+esc(x.b.key)+'" data-side="'+side+'" data-line="'+i+'" value="'+esc(arr[i])+'" aria-label="'+esc(lab)+'"><button type="button" class="dt-dlbtn no-print" tabindex="-1" aria-label="'+esc(lab)+' 전체 목록 열기" title="전체 목록">▼</button></td>';
     return '<td colspan="10" style="'+st+'"><textarea rows="1" class="dt-tx" data-trade="'+esc(x.b.key)+'" data-side="'+side+'" data-line="'+i+'" aria-label="'+esc(lab)+'">'+esc(arr[i])+'</textarea></td>';
    }
    h+=wcell("prev",x.prev)+wcell("today",x.today);
@@ -1717,10 +1732,110 @@ function workRowHtml(b,i,top,bot){
  function wcell(side){
   var lab=b.key+" "+(side==="prev"?"전일":"금일")+" "+i;
   var st=dtBorder(top,bot,DT_BTH,DT_BTH)+bg+"padding:0 3px;text-align:left;";
-  if(dl)return '<td colspan="10" style="'+st+'"><input type="text" class="dt-tx" list="'+dl+'" data-trade="'+esc(b.key)+'" data-side="'+side+'" data-line="'+i+'" value="" aria-label="'+esc(lab)+'"></td>';
+  if(dl)return '<td colspan="10" class="dt-dlcell" style="'+st+'"><input type="text" class="dt-tx" list="'+dl+'" autocomplete="off" data-trade="'+esc(b.key)+'" data-side="'+side+'" data-line="'+i+'" value="" aria-label="'+esc(lab)+'"><button type="button" class="dt-dlbtn no-print" tabindex="-1" aria-label="'+esc(lab)+' 전체 목록 열기" title="전체 목록">▼</button></td>';
   return '<td colspan="10" style="'+st+'"><textarea rows="1" class="dt-tx" data-trade="'+esc(b.key)+'" data-side="'+side+'" data-line="'+i+'" aria-label="'+esc(lab)+'"></textarea></td>';
  }
  return h+wcell("prev")+wcell("today")+'</tr>';
+}
+/* ===== 작업일보 Burj·정수장 ▼ 전체 목록 드롭다운 (엑셀 스타일) =====
+   · datalist(#dlBurj1~3·#dlBurjAll·#dlWtp)의 옵션을 글자 유무와 상관없이 필터링 없이 전부 팝업으로 표시
+   · 항목 클릭 → input.value 교체 + input 이벤트(행 자동 증감·reportSave 자동 저장) + 팝업 닫기
+   · ✕ 비우기 · 바깥 클릭 · Esc · 스크롤/리사이즈/인쇄 전 닫기 · position:fixed 화면 경계 보정 */
+var DT_DL={btn:null,input:null,opts:[],sy:0,sx:0,scl:0,sct:0};
+function dtDlMenuEl(){
+ var m=document.getElementById("dtDlMenu");
+ if(!m){
+  m=document.createElement("div");m.id="dtDlMenu";m.className="dt-dlmenu no-print";m.hidden=true;m.setAttribute("role","listbox");m.setAttribute("aria-label","전체 목록");
+  document.body.appendChild(m);
+  m.addEventListener("mousedown",function(e){e.preventDefault()});
+  m.addEventListener("click",function(e){
+   if(!e.target||!e.target.closest)return;
+   if(e.target.closest(".dt-dl-clear")){dtDlApply("");return}
+   var it=e.target.closest(".dt-dl-item");
+   if(it){var i=Number(it.getAttribute("data-dl-i"));dtDlApply(DT_DL.opts[i]==null?"":DT_DL.opts[i])}
+  });
+ }
+ return m;
+}
+function dtDlClose(){
+ var m=document.getElementById("dtDlMenu");if(m)m.hidden=true;
+ DT_DL.btn=null;DT_DL.input=null;DT_DL.opts=[];
+}
+function dtDlApply(v){
+ var inp=DT_DL.input;
+ dtDlClose();
+ if(!inp||!inp.isConnected)return;
+ inp.value=v==null?"":v;
+ inp.dispatchEvent(new Event("input",{bubbles:true}));
+}
+function dtDlOpen(btn){
+ var td=btn&&btn.closest?btn.closest("td"):null;
+ var inp=td?td.querySelector("input.dt-tx"):null;
+ if(!inp)return;
+ var listId=inp.getAttribute("list")||"";
+ var dl=listId?document.getElementById(listId):null;
+ if(!dl){dtDlClose();return}
+ var opts=[].map.call(dl.querySelectorAll("option"),function(o){return String(o.value!=null?o.value:(o.textContent||""))}).filter(function(s){return s!==""});
+ var menu=dtDlMenuEl();
+ var cur=String(inp.value==null?"":inp.value).trim();
+ var h='<div class="dt-dl-head"><span>전체 목록 '+opts.length+'개</span><button type="button" class="dt-dl-clear" title="이 칸을 비웁니다">✕ 비우기</button></div>';
+ if(!opts.length)h+='<div class="dt-dl-empty">목록이 비어 있습니다.</div>';
+ opts.forEach(function(o,i){
+  var on=(o===cur);
+  h+='<button type="button" class="dt-dl-item'+(on?' cur':'')+'" role="option" aria-selected="'+(on?'true':'false')+'" data-dl-i="'+i+'"><span class="dt-dl-chk">'+(on?'✓':'')+'</span>'+esc(o)+'</button>';
+ });
+ menu.innerHTML=h;
+ menu.hidden=false;
+ menu.style.maxHeight="none";
+ var vw=document.documentElement.clientWidth||window.innerWidth||1024;
+ var vh=window.innerHeight||document.documentElement.clientHeight||768;
+ var r=inp.getBoundingClientRect();
+ var mw=Math.max(180,Math.min(Math.max(r.width,300),520,vw-16));
+ menu.style.width=Math.round(mw)+"px";
+ menu.style.left="8px";menu.style.top="8px";
+ var mh=menu.scrollHeight;
+ var below=vh-r.bottom-8, above=r.top-8;
+ var maxH,top;
+ if(below>=Math.min(mh,220)||below>=above){maxH=Math.min(mh,360,Math.max(below,60));top=Math.min(r.bottom+2,Math.max(8,vh-8-maxH))}
+ else{maxH=Math.min(mh,360,Math.max(above,60));top=Math.max(8,r.top-2-maxH)}
+ var left=Math.min(Math.max(8,r.left),Math.max(8,vw-8-mw));
+ menu.style.maxHeight=Math.round(maxH)+"px";
+ menu.style.left=Math.round(left)+"px";
+ menu.style.top=Math.round(top)+"px";
+ DT_DL.btn=btn;DT_DL.input=inp;DT_DL.opts=opts;
+ var rsc=document.getElementById("reportScroll");
+ DT_DL.sy=window.pageYOffset||document.documentElement.scrollTop||0;DT_DL.sx=window.pageXOffset||document.documentElement.scrollLeft||0;
+ DT_DL.scl=rsc?rsc.scrollLeft:0;DT_DL.sct=rsc?rsc.scrollTop:0;
+ var ci=menu.querySelector(".dt-dl-item.cur");
+ if(ci){var mr=menu.getBoundingClientRect(),cr=ci.getBoundingClientRect();if(cr.top<mr.top+24||cr.bottom>mr.bottom)menu.scrollTop=Math.max(0,ci.offsetTop-menu.clientHeight/2+ci.offsetHeight/2)}
+}
+function dtDlInit(){
+ var menu=dtDlMenuEl();
+ document.addEventListener("pointerdown",function(e){
+  if(menu.hidden)return;
+  var t=e.target;
+  if(t&&menu.contains(t))return;
+  if(t&&t.closest&&t.closest(".dt-dlbtn"))return;
+  dtDlClose();
+ },true);
+ document.addEventListener("click",function(e){
+  var b=e.target&&e.target.closest?e.target.closest(".dt-dlbtn"):null;
+  if(!b)return;
+  e.preventDefault();
+  if(DT_DL.btn===b&&!menu.hidden){dtDlClose();return}
+  dtDlOpen(b);
+ });
+ document.addEventListener("keydown",function(e){
+  if((e.key==="Escape"||e.key==="Esc")&&!menu.hidden){dtDlClose();e.preventDefault();e.stopPropagation()}
+ });
+ window.addEventListener("scroll",function(e){
+  if(menu.hidden||e.target===menu)return;
+  var sy=window.pageYOffset||document.documentElement.scrollTop||0,sx=window.pageXOffset||document.documentElement.scrollLeft||0;
+  var rsc=document.getElementById("reportScroll"),cl=rsc?rsc.scrollLeft:0,ct=rsc?rsc.scrollTop:0;
+  if(sy!==DT_DL.sy||sx!==DT_DL.sx||cl!==DT_DL.scl||ct!==DT_DL.sct)dtDlClose();
+ },true);
+ window.addEventListener("resize",function(){if(!menu.hidden)dtDlClose()});
+ window.addEventListener("beforeprint",function(){dtDlClose()});
 }
 function workGroupFirstKey(grp){for(var i=0;i<WORK_BLOCKS.length;i++){if(WORK_BLOCKS[i].grp===grp)return WORK_BLOCKS[i].key}return ""}
 function setWorkRowBottom(tr,border){if(!tr)return;[].forEach.call(tr.cells,function(td){if(td.getAttribute&&td.getAttribute("data-lbl"))return;td.style.borderBottom=border})}
@@ -1784,6 +1899,28 @@ function syncStaffInputs(r){
   }
  });
 }
+/* TCN 출력현황 오른쪽 WTP · Maintenance 파트별 인원 입력칸 — r.staff.tcnParts={wtp,maint} 로 자동 저장(Apps Script 수정 불필요) */
+function partNorm(el){
+ if(!el)return;
+ var raw=String(el.value==null?"":el.value).trim();
+ if(raw===""){el.value="";return}
+ if(raw.charAt(0)==="-"){el.value="";return}
+ var d=raw.replace(/[^\d]/g,"");
+ if(d===""){el.value="";return}
+ var out=String(parseInt(d,10)||0);
+ if(out!==raw)el.value=out;
+}
+function partVal(el){
+ var v=el&&el.value!=null?String(el.value).trim():"";
+ v=v.replace(/[^\d]/g,"");
+ return v===""?"":String(parseInt(v,10)||0);
+}
+function renderStaffParts(r){
+ var p=(r&&r.staff&&r.staff.tcnParts)||{};
+ var w=$("tcnPartWtp"),m=$("tcnPartMaint");
+ if(w)w.value=p.wtp==null?"":String(p.wtp);
+ if(m)m.value=p.maint==null?"":String(p.maint);
+}
 function staffTotals(){
  var totals={출근:0,결근:0,기타:0,total:0};
  ["TCN","IRAQ"].forEach(function(n){
@@ -1800,34 +1937,28 @@ function staffTotals(){
  var tp=$("totalPresent");if(tp)tp.textContent=totals["출근"]>0?totals["출근"]:"";
  var ao=$("tcnAbsentOther");if(ao)ao.textContent=(totals["결근"]+totals["기타"])>0?(totals["결근"]+totals["기타"]):"";
 }
-/* ※ 노무 특기사항 — 원본 엑셀 50~52행 3행 그리드 (A:B 사유 · C:D 부서 · E 구분 · F 인원 · G:P 성명 · Q:R 비고 · S:V 직접입력) */
-function laborRowHtml(a){
- a=a||[];
- var v=function(i){return a[i]==null?"":a[i]};
- return '<tr class="labor-tr" style="height:18.75pt">'
- +'<td colspan="2" class="lr-l"><input data-lf="reason" list="dlReason" value="'+esc(v(0))+'" aria-label="사유"></td>'
- +'<td colspan="2"><input data-lf="unit" list="dlUnit" value="'+esc(v(2))+'" aria-label="부서"></td>'
- +'<td><input data-lf="type" list="dlType" value="'+esc(v(1))+'" aria-label="구분"></td>'
- +'<td><input data-lf="cnt" list="dlCount" value="'+esc(v(3))+'" aria-label="인원"></td>'
- +'<td colspan="10"><input data-lf="name" list="dlName" value="'+esc(v(4))+'" aria-label="성명"></td>'
- +'<td colspan="2"><input data-lf="note" value="'+esc(v(6))+'" aria-label="비고"></td>'
- +'<td colspan="4" class="lr-manual lr-r"><input data-lf="manual" list="dlName" value="'+esc(v(5))+'" aria-label="대상자 직접 입력"><button type="button" class="btn lr-del no-print" title="행 삭제">✕</button></td>'
- +'</tr>';
+/* ※ 노무 특기사항 — 표 없이 자유롭게 여러 줄 입력하는 단일 textarea (r.laborText 저장)
+   · 과거 기록 호환: r.laborText 가 비어 있고 기존 r.labor(배열)에 값이 있으면 한 줄씩 텍스트로 변환해 보여 준다
+   · 배열 [사유, 구분, 부서, 인원, 성명, 직접입력, 비고] → 시트 열 순서(사유 / 부서 / 구분 / 인원 / 성명 / 직접입력 / 비고) */
+function laborArrToText(labor){
+ if(!Array.isArray(labor))return "";
+ var lines=[];
+ labor.forEach(function(a){
+  if(!Array.isArray(a))return;
+  var parts=[a[0],a[2],a[1],a[3],a[4],a[5],a[6]].map(function(v){return String(v==null?"":v).trim()}).filter(function(v){return v!==""});
+  if(parts.length)lines.push(parts.join(" / "));
+ });
+ return lines.join("\n");
+}
+function laborTextOf(r){
+ if(r&&r.laborText!=null&&String(r.laborText)!=="")return String(r.laborText);
+ if(r&&Array.isArray(r.labor))return laborArrToText(r.labor);
+ return "";
 }
 function renderLabor(r){
- var rows=(r.labor&&r.labor.length)?r.labor.slice():[];
- while(rows.length<3)rows.push([]);
- $("laborBody").innerHTML=rows.map(laborRowHtml).join("");
- dtFitSmallLabor();
-}
-function dtFitSmallLabor(){
- document.querySelectorAll("#laborBody tr.labor-tr input").forEach(function(el){
-  var td=el.closest("td"); if(!td)return;
-  if(td.cellIndex!==2&&td.cellIndex!==3)return;
-  el.style.removeProperty("font-size");
-  var guard=0;
-  while(el.scrollWidth>el.clientWidth&&guard<8){var cur=parseFloat(getComputedStyle(el).fontSize)||14.6;el.style.fontSize=(cur*0.92)+"px";guard++}
- });
+ var ta=$("laborText");if(!ta)return;
+ ta.value=laborTextOf(r);
+ dtFitTa(ta);
 }
 
 /* 노무 특기사항 성명 명단 관리 — 이름 변경·추가·삭제 (localStorage dailyLog.laborRoster.v1) */
@@ -1913,7 +2044,7 @@ function loadReport(d){
  if(!r.water["전일 합계"]){var wh=findPrevReport(d,reportAll,function(x){return x.water&&(String(x.water["합계"]||"").trim()||String(x.water["전일 합계"]||"").trim())});if(wh)r.water["전일 합계"]=wh.report.water["합계"]||wh.report.water["전일 합계"]||"";}
  if(autoCarryPrevWorks(d,r,reportAll)){r.updatedAt=new Date().toISOString();reportAll[d]=r;try{localStorage.setItem(reportKey,JSON.stringify(reportAll))}catch(e){}}
  setVal("rDate",d);setVal("rTeam",r.team||"관리재경팀 캠프운영파트");setVal("rWeather",weatherTextOf(r));
- renderWorkRows(r);syncStaffInputs(r);staffTotals();renderLabor(r);renderWater(r);syncEquipment(r);calcEnginePumpTotal();dtFitAll();
+ renderWorkRows(r);syncStaffInputs(r);renderStaffParts(r);staffTotals();renderLabor(r);renderWater(r);syncEquipment(r);calcEnginePumpTotal();dtFitAll();
  if(!weatherTextOf(r).trim()&&!r.wxTried)fetchAutoWeather(d);
 }
 /* d 이전(YYYY-MM-DD) 가장 최근 작성일 찾기 — 금요일·격주 토요일 휴무처럼 건너뛴 날이 있어도 직전 작성일을 끌어온다 */
@@ -1930,7 +2061,8 @@ function findPrevReport(d,all,pred){
 }
 function staffHasData(st){
  if(!st||typeof st!=="object")return false;
- return ["TCN","IRAQ"].some(function(n){var a=st[n]||{};return ["total","출근","결근","기타"].some(function(row){return (a[row]||[]).some(function(v){return Number(v||0)>0})})});
+ if(["TCN","IRAQ"].some(function(n){var a=st[n]||{};return ["total","출근","결근","기타"].some(function(row){return (a[row]||[]).some(function(v){return Number(v||0)>0})})}))return true;
+ var tp=st.tcnParts||{};return String(tp.wtp==null?"":tp.wtp).trim()!==""||String(tp.maint==null?"":tp.maint).trim()!=="";
 }
 /* 새 날짜 자동 이월: 오늘(또는 미래 날짜)의 전일 주요작업이 완전히 비어 있고 d 이전 가장 최근 작성일의 금일 주요작업이 있으면 채워 준다 (이미 prev에 내용이 있으면 절대 덮어쓰지 않음) */
 function autoCarryPrevWorks(d,r,all){
@@ -1996,9 +2128,9 @@ function initReport(){
    var w=t.getAttribute&&t.getAttribute("data-water");
    if(w&&w.indexOf("엔진펌프_")===0)calcEnginePumpTotal();
    if(t.matches&&t.matches(".wn,.dw-in,.ep-in"))fitNum(t);
-   if(t.matches&&t.matches("#workBody textarea"))dtFitTa(t);
+   if(t.id==="tcnPartWtp"||t.id==="tcnPartMaint")partNorm(t);
+   if(t.matches&&t.matches("#workBody textarea,#laborBody textarea"))dtFitTa(t);
    if(t.closest&&t.closest("#workBody"))syncWorkDom();
-   if(t.closest&&t.closest("#laborBody"))dtFitSmallLabor();
   });
   sh.addEventListener("change",function(e){
    var t=e.target,si=t&&t.id&&staffIdInfo(t.id);
@@ -2017,7 +2149,6 @@ function initReport(){
  ["rTeam","rWeather"].forEach(function(id){var el=$(id);if(el)el.addEventListener("change",function(){reportSave()})});
  $("rDate").addEventListener("change",function(){loadReport(this.value)});
  $("reportPrint").onclick=function(){reportSave();window.print()};
- $("addLabor").onclick=function(){$("laborBody").insertAdjacentHTML("beforeend",laborRowHtml());dtFitSmallLabor();reportSave()};
  if($("rosterBtn"))$("rosterBtn").onclick=rosterOpen;
  if($("rosterAdd"))$("rosterAdd").onclick=function(){rosterSync();rosterEdit.push({orig:"",val:""});rosterRender();var inps=$("rosterList").querySelectorAll("input");if(inps.length)inps[inps.length-1].focus()};
  if($("rosterClose"))$("rosterClose").onclick=function(){$("rosterDlg").close()};
@@ -2029,7 +2160,7 @@ function initReport(){
  $("copyTodayToPrev").onclick=copyTodayToPrev;
  $("copyPrevToToday").onclick=copyPrevToToday;
  $("copyYesterday").onclick=function(){var d=$("rDate").value,all=reportRead(),hit=findPrevReport(d,all,function(x){var w=x.works||{};return Object.keys(w).some(function(k){return String(w[k]&&w[k].today||"").trim()})});if(!hit){alert(findPrevReport(d,all)?"이전 작성 자료에 금일 주요작업 내용이 없습니다.":"이전 작성 자료가 없습니다.");return}var anyPrev=workDomData().some(function(x){return x.prev.some(function(s){return String(s||"").trim()})});if(anyPrev&&!confirm(hit.date+" 자료로 전일 주요작업을 덮어쓸까요?\n(취소 시 변경하지 않습니다.)"))return;var r=all[d]||reportDefault(d);r.works=r.works||{};WORK_BLOCKS.forEach(function(b){r.works[b.key]=r.works[b.key]||{};r.works[b.key].prev=String(((hit.report.works||{})[b.key]||{}).today||"").replace(/\n+$/,"")});r.updatedAt=new Date().toISOString();all[d]=r;try{localStorage.setItem(reportKey,JSON.stringify(all))}catch(e){}loadReport(d);reportSave();alert(hit.date+" 자료를 불러왔습니다.")};
- $("copyStaff").onclick=function(){var d=$("rDate").value,all=reportRead(),hit=findPrevReport(d,all,function(x){return staffHasData(x.staff)});if(!hit){alert(findPrevReport(d,all)?"이전 작성 자료에 인원 기록이 없습니다.":"이전 작성 자료가 없습니다.");return}var old=hit.report;["TCN","IRAQ"].forEach(function(n){var st=old.staff[n]||{};for(var i=0;i<7;i++){var p=Number((st["출근"]||[])[i]||0),a=Number((st["결근"]||[])[i]||0),o=Number((st["기타"]||[])[i]||0);var t=(st.total&&st.total[i]!=null)?Number(st.total[i]):p+a+o;setVal("t_"+n+"_"+i,t>0?String(t):"");setVal("s_"+n+"_출근_"+i,p>0?String(p):"");setVal("s_"+n+"_결근_"+i,a>0?String(a):"");setVal("s_"+n+"_기타_"+i,o>0?String(o):"")}});staffTotals();reportSave()};
+ $("copyStaff").onclick=function(){var d=$("rDate").value,all=reportRead(),hit=findPrevReport(d,all,function(x){return staffHasData(x.staff)});if(!hit){alert(findPrevReport(d,all)?"이전 작성 자료에 인원 기록이 없습니다.":"이전 작성 자료가 없습니다.");return}var old=hit.report;["TCN","IRAQ"].forEach(function(n){var st=old.staff[n]||{};for(var i=0;i<7;i++){var p=Number((st["출근"]||[])[i]||0),a=Number((st["결근"]||[])[i]||0),o=Number((st["기타"]||[])[i]||0);var t=(st.total&&st.total[i]!=null)?Number(st.total[i]):p+a+o;setVal("t_"+n+"_"+i,t>0?String(t):"");setVal("s_"+n+"_출근_"+i,p>0?String(p):"");setVal("s_"+n+"_결근_"+i,a>0?String(a):"");setVal("s_"+n+"_기타_"+i,o>0?String(o):"")}});var pp=(old.staff&&old.staff.tcnParts)||{};setVal("tcnPartWtp",pp.wtp==null?"":String(pp.wtp));setVal("tcnPartMaint",pp.maint==null?"":String(pp.maint));staffTotals();reportSave()};
  $("reportLoad").onclick=function(){var d=$("rDate").value,prior=addDays(d,-1),todayItems=state.items.filter(function(x){return x.cat==="work"&&!x.deletedAt&&x.date===d}),priorItems=state.items.filter(function(x){return x.cat==="work"&&!x.deletedAt&&x.date===prior});
  function line(x){var part=x.tags&&x.tags[0]||"기타";return "["+part+"] "+x.title+(x.memo?"\n"+x.memo:"")+" ("+stOf(x.status).label+")"}
  var map={"전기":"전기","배관":"설비","열원장치":"설비","영선":"설비","부르즈 한화":"Burj","정수장":"정수장"};
@@ -2090,6 +2221,7 @@ $("todayBtn").onclick=function(){sel=cursor=today();syncCalViews()};
 $("extraNav").addEventListener("click",function(e){var b=e.target.closest("[data-page]");if(!b)return;var report=b.dataset.page==="report";document.body.classList.toggle("report-mode",report);$("reportPage").hidden=!report;document.querySelectorAll("#extraNav button").forEach(function(x){x.classList.toggle("on",x===b)});if(report){loadReport($("rDate").value||today())}else{syncCalViews()}});
 function reportSaveDebounced(){reportSave()}
 document.addEventListener("input",function(e){if(e.target.closest("#reportSheet")&&e.target.id!=="rDate")reportSaveDebounced()});
+dtDlInit();
 initReport();
 
 
