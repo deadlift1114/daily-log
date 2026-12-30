@@ -374,9 +374,10 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 <dialog id="eventDetail" class="wide"><div id="eventDetailBody"></div></dialog>
 <dialog id="rosterDlg" class="wide">
  <h3>👥 노무 명단 관리</h3>
- <div class="msg">이름을 고치거나 새 이름을 추가한 뒤 [저장]을 누르면 노무 특기사항의 성명 목록에 바로 반영됩니다. (이 브라우저에 저장)</div>
+ <div class="msg">이름을 고치거나 새 이름을 추가한 뒤 [저장]을 누르면 노무 특기사항의 성명 목록에 바로 반영됩니다. 구글 시트에 연결되어 있으면 명단도 시트에 자동 저장·동기화됩니다.</div>
  <div id="rosterList"></div>
- <div class="row"><button class="btn" id="rosterAdd" type="button">＋ 이름 추가</button><button class="btn" id="rosterClose" type="button">닫기</button><button class="btn pri" id="rosterSave" type="button">저장</button></div>
+ <div class="roster-sync" id="rosterSyncNote" aria-live="polite">💾 이 브라우저에 저장</div>
+ <div class="row"><button class="btn" id="rosterAdd" type="button">＋ 이름 추가</button><button class="btn" id="rosterReset" type="button" title="기본 명단 10명으로 되돌리기">↺ 기본 명단</button><button class="btn" id="rosterClose" type="button">닫기</button><button class="btn pri" id="rosterSave" type="button">저장</button></div>
 </dialog>
 <style>
 #extraNav.extra-nav{max-width:1000px;margin:16px auto 0;padding:0 30px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -501,6 +502,10 @@ table.dt-sheet .dt-in.dw-in:focus,table.dt-sheet .dt-in.wn:focus,table.dt-sheet 
 .roster-row{display:flex;gap:6px;align-items:center}
 .roster-row input{flex:1 1 auto;min-width:0;padding:6px 8px;font:inherit;font-size:13px;border:1px solid var(--bd);border-radius:8px;background:var(--cardFlat);color:var(--tx)}
 .roster-row .btn{padding:5px 8px;min-height:0}
+.roster-sync{font-size:12px;color:var(--mu);margin:0 0 10px;line-height:1.4;overflow-wrap:anywhere}
+.roster-sync.on{color:#12703f}
+.roster-sync.warn{color:#b45309}
+@media (prefers-color-scheme:dark){.roster-sync.on{color:#6fd79b}.roster-sync.warn{color:#fbbf24}}
 @media (max-width:640px){body.report-mode .report-wrap{padding:12px 10px 24px}}
 @media print{
  @page{size:A4 portrait;margin:5mm 6mm}
@@ -908,6 +913,7 @@ function syncNow(){
     var m=mergeSnapshot({items:srv.items,journals:srv.journals},local);
     state.items=m.items;state.journals=m.journals;
     sync.state="synced";sync.lastAt=hhmm();sync.lastErr="";renderSync();
+    try{rosterPull(j)}catch(e){console.warn("명단 동기화:",e)}
     render();loadJournalField();
     var out={itemCount:m.items.length,journalCount:Object.keys(m.journals).length,localWins:m.localWins,journalWins:m.journalWins,pushOk:true};
     if(m.localWins||m.journalWins){
@@ -2032,10 +2038,99 @@ function laborAddLine(){
  var first=$("dlReason");if(first)first.focus();
 }
 
-/* 노무 특기사항 성명 명단 관리 — 이름 변경·추가·삭제 (localStorage dailyLog.laborRoster.v1) */
+/* 노무 특기사항 성명 명단 관리 — 이름 변경·추가·삭제·초기화 (localStorage dailyLog.laborRoster.v1)
+   · 저장 형식 v2 {v:2, names:[...], updatedAt:"ISO"} · 예전 문자열 배열 형식도 그대로 읽는다(하위 호환).
+   · 구글 시트 DailyReports 탭에 특수 키 "__laborRoster__" 행으로 자동 저장·동기화(Code.gs 재배포 불필요).
+   · 일지 데이터(dailyLog.reports.v1)에는 절대 섞지 않는다 — 작업일보·findPrevReport·인쇄·달력 격리 유지. */
 var ROSTER_KEY="dailyLog.laborRoster.v1",rosterEdit=[];
-function rosterRead(){try{var a=JSON.parse(localStorage.getItem(ROSTER_KEY)||"null");if(Array.isArray(a))return a.filter(function(x){return typeof x==="string"&&x.trim()!==""})}catch(e){}return REPORT_NAMES.slice()}
-function rosterWrite(a){try{localStorage.setItem(ROSTER_KEY,JSON.stringify(a))}catch(e){notify("명단을 저장하지 못했습니다.","err")}rosterApply()}
+var ROSTER_META_KEY="__laborRoster__",rosterSyncTimer=null;
+var rosterSheet={state:"local",lastAt:"",lastErr:""};
+function rosterClean(a){var out=[],seen={};if(!Array.isArray(a))return out;for(var i=0;i<a.length&&out.length<200;i++){var x=a[i];if(typeof x!=="string")continue;var v=x.trim().slice(0,80);if(!v||seen[v])continue;seen[v]=1;out.push(v)}return out}
+function rosterSameNames(a,b){if(!Array.isArray(a)||!Array.isArray(b)||a.length!==b.length)return false;for(var i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true}
+function rosterStampMs(s){var t=Date.parse(s||"");return isNaN(t)?0:t}
+function rosterLoad(){
+ try{
+  var raw=JSON.parse(localStorage.getItem(ROSTER_KEY)||"null");
+  if(Array.isArray(raw))return {names:rosterClean(raw),updatedAt:"",stored:true};   /* v1 문자열 배열 하위 호환 */
+  if(raw&&typeof raw==="object"&&Array.isArray(raw.names))return {names:rosterClean(raw.names),updatedAt:validTs(raw.updatedAt)?raw.updatedAt:"",stored:true};
+ }catch(e){}
+ return {names:REPORT_NAMES.slice(),updatedAt:"",stored:false};
+}
+function rosterRead(){return rosterLoad().names}
+function rosterStore(names,updatedAt){
+ var rec={v:2,names:rosterClean(names),updatedAt:validTs(updatedAt)?updatedAt:new Date().toISOString()};
+ try{localStorage.setItem(ROSTER_KEY,JSON.stringify(rec))}catch(e){notify("명단을 저장하지 못했습니다.","err")}
+ return rec;
+}
+function rosterWrite(a,stamp){
+ var rec=rosterStore(a,stamp);
+ rosterApply();renderRosterSync();
+ rosterSchedulePush(rec);
+ return rec;
+}
+/* 구글 시트 자동 저장 (0.7초 debounce · Content-Type 헤더 없이 단순 POST) */
+function rosterSchedulePush(rec){
+ if(!sync.url||!rec)return;
+ if(rosterSyncTimer)clearTimeout(rosterSyncTimer);
+ rosterSheet.state="syncing";renderRosterSync();
+ rosterSyncTimer=setTimeout(function(){rosterSyncTimer=null;rosterPush(rec)},700);
+}
+function rosterPush(rec){
+ if(!sync.url||!rec)return Promise.resolve(false);
+ rosterSheet.state="syncing";renderRosterSync();
+ var body={action:"saveDailyReport",date:ROSTER_META_KEY,data:{date:ROSTER_META_KEY,kind:"laborRoster",names:rec.names,updatedAt:rec.updatedAt}};
+ return fetch(sync.url,{method:"POST",body:JSON.stringify(body),redirect:"follow",cache:"no-store",credentials:"omit"})
+ .then(function(x){if(!x.ok)throw Error("HTTP "+x.status);return x.text()})
+ .then(function(t){var j;try{j=JSON.parse(t)}catch(e){throw Error("시트 응답을 읽을 수 없습니다.")}if(!j||j.ok!==true)throw Error((j&&j.error)||"시트가 저장을 거절했습니다.");
+  rosterSheet.state="synced";rosterSheet.lastAt=hhmm();rosterSheet.lastErr="";renderRosterSync();return true;
+ }).catch(function(e){
+  rosterSheet.state="error";rosterSheet.lastErr=(e&&e.message)||"저장 실패";renderRosterSync();
+  console.warn("laborRoster sheet sync:",rosterSheet.lastErr);return false;
+ });
+}
+/* 시트 GET 응답(j)의 dailyReports.__laborRoster__ 와 이 브라우저 명단을 updatedAt 최신 우선으로 합친다. */
+function rosterRemoteOf(j){
+ var dr=j&&j.dailyReports;if(!dr||typeof dr!=="object")return null;
+ var rec=dr[ROSTER_META_KEY];if(!rec||typeof rec!=="object")return null;
+ var names=Array.isArray(rec.names)?rosterClean(rec.names):((rec.data&&Array.isArray(rec.data.names))?rosterClean(rec.data.names):null);
+ if(!names)return null;
+ return {names:names,updatedAt:validTs(rec.updatedAt)?rec.updatedAt:""};
+}
+function rosterPull(j){
+ var remote=rosterRemoteOf(j),loc=rosterLoad();
+ var lt=rosterStampMs(loc.updatedAt),rt=remote?rosterStampMs(remote.updatedAt):0;
+ if(remote&&(rt>lt||(!loc.stored&&!rosterSameNames(loc.names,remote.names)))){
+  try{localStorage.setItem(ROSTER_KEY,JSON.stringify({v:2,names:remote.names,updatedAt:remote.updatedAt}))}catch(e){}
+  rosterSheet.state="synced";rosterSheet.lastAt=hhmm();rosterSheet.lastErr="";
+  rosterApply();renderRosterSync();
+  return "remote";
+ }
+ if(loc.stored&&(!remote||lt>rt||(!lt&&!rt&&!rosterSameNames(loc.names,remote.names)))){
+  var rec=rosterStore(loc.names,loc.updatedAt||new Date().toISOString());
+  rosterSchedulePush(rec);
+  if(!sync.url)renderRosterSync();
+  return "local";
+ }
+ if(sync.url){rosterSheet.state="synced";rosterSheet.lastErr="";if(remote&&!rosterSheet.lastAt)rosterSheet.lastAt=hhmm();else if(!remote)rosterSheet.lastAt="";}
+ renderRosterSync();
+ return "none";
+}
+function rosterReset(){
+ if(!confirm("노무 명단을 기본 명단("+REPORT_NAMES.length+"명)으로 되돌릴까요?\n구글 시트에 저장된 명단도 함께 바뀝니다."))return;
+ rosterWrite(REPORT_NAMES.slice());
+ rosterEdit=rosterRead().map(function(n){return {orig:n,val:n}});
+ if($("rosterList"))rosterRender();
+ notify("노무 명단을 기본 명단으로 되돌렸습니다. ("+REPORT_NAMES.length+"명)");
+}
+function renderRosterSync(){
+ var el=$("rosterSyncNote");if(!el)return;
+ var st=rosterSheet.state||"local",txt="",cls="";
+ if(!sync.url){txt="💾 이 브라우저에만 저장 · 구글 시트 미연결";}
+ else if(st==="syncing"){txt="☁️ 구글 시트 자동 동기화 · 저장 중...";cls="on";}
+ else if(st==="error"){txt="⚠️ 시트 저장 실패 — 이 브라우저에는 저장됨"+(rosterSheet.lastErr?" ("+rosterSheet.lastErr+")":"");cls="warn";}
+ else{txt="☁️ 구글 시트 자동 동기화"+(rosterSheet.lastAt?" · 마지막 저장 "+rosterSheet.lastAt:"");cls="on";}
+ el.textContent=txt;el.className="roster-sync"+(cls?" "+cls:"");
+}
 function rosterApply(){
  var sel=$("dlName");if(!sel)return;
  var names=rosterRead(),prev=sel.value||"";
@@ -2044,7 +2139,7 @@ function rosterApply(){
 }
 function rosterRender(){var box=$("rosterList");if(!box)return;box.innerHTML=rosterEdit.map(function(r,i){return '<div class="roster-row"><input data-ri="'+i+'" value="'+esc(r.val)+'" aria-label="성명 '+(i+1)+'" placeholder="이름 입력"><button type="button" class="btn" data-rdel="'+i+'" title="삭제" aria-label="삭제">🗑</button></div>'}).join("")}
 function rosterSync(){var box=$("rosterList");if(!box)return;box.querySelectorAll("input[data-ri]").forEach(function(el){var r=rosterEdit[+el.dataset.ri];if(r)r.val=el.value})}
-function rosterOpen(){rosterEdit=rosterRead().map(function(n){return {orig:n,val:n}});rosterRender();$("rosterDlg").showModal();var first=$("rosterList").querySelector("input");if(first)first.focus()}
+function rosterOpen(){rosterEdit=rosterRead().map(function(n){return {orig:n,val:n}});rosterRender();renderRosterSync();$("rosterDlg").showModal();var first=$("rosterList").querySelector("input");if(first)first.focus()}
 function rosterCommit(){
  rosterSync();
  var map={},neu=[],seen={};
@@ -2113,12 +2208,14 @@ function fetchAutoWeather(d){
 }
 function loadReport(d){
  d=d||$("rDate").value||today();
- if(sync.url){fetch(sync.url+(sync.url.indexOf("?")<0?"?":"&")+"action=get&t="+Date.now(),{cache:"no-store"}).then(function(x){return x.json()}).then(function(j){if(j&&j.ok&&j.dailyReports&&j.dailyReports[d]){var all=reportRead();if(!all[d]||Date.parse(j.dailyReports[d].updatedAt||0)>Date.parse(all[d].updatedAt||0)){all[d]=j.dailyReports[d];localStorage.setItem(reportKey,JSON.stringify(all));if($("rDate").value===d)loadReport(d)}}}).catch(function(e){console.warn("작업일보 불러오기 실패",e)})}
+ if(sync.url){fetch(sync.url+(sync.url.indexOf("?")<0?"?":"&")+"action=get&t="+Date.now(),{cache:"no-store"}).then(function(x){return x.json()}).then(function(j){if(!j||!j.ok)return;try{rosterPull(j)}catch(e){}if(!isReportDateKey(d))return;if(j.dailyReports&&j.dailyReports[d]){var all=reportRead();if(!all[d]||Date.parse(j.dailyReports[d].updatedAt||0)>Date.parse(all[d].updatedAt||0)){all[d]=j.dailyReports[d];localStorage.setItem(reportKey,JSON.stringify(all));if($("rDate").value===d)loadReport(d)}}}).catch(function(e){console.warn("작업일보 불러오기 실패",e)})}
  var reportAll=reportRead();
  var r=reportAll[d]||reportDefault(d);
  if(!r.water)r.water={};
  if(!r.water["전일 합계"]){var wh=findPrevReport(d,reportAll,function(x){return x.water&&(String(x.water["합계"]||"").trim()||String(x.water["전일 합계"]||"").trim())});if(wh)r.water["전일 합계"]=wh.report.water["합계"]||wh.report.water["전일 합계"]||"";}
- if(autoCarryPrevWorks(d,r,reportAll)){r.updatedAt=new Date().toISOString();reportAll[d]=r;try{localStorage.setItem(reportKey,JSON.stringify(reportAll))}catch(e){}}
+ var carriedWorks=autoCarryPrevWorks(d,r,reportAll);
+ var carriedExtras=autoCarryPrevExtras(d,r,reportAll);
+ if(carriedWorks||carriedExtras){r.updatedAt=new Date().toISOString();reportAll[d]=r;try{localStorage.setItem(reportKey,JSON.stringify(reportAll))}catch(e){}}
  setVal("rDate",d);setVal("rTeam",r.team||"관리재경팀 캠프운영파트");setVal("rWeather",weatherTextOf(r));
  renderWorkRows(r);syncStaffInputs(r);renderStaffParts(r);staffTotals();renderLabor(r);renderWater(r);syncEquipment(r);calcEnginePumpTotal();dtFitAll();
  if(!weatherTextOf(r).trim()&&!r.wxTried)fetchAutoWeather(d);
@@ -2152,6 +2249,48 @@ function autoCarryPrevWorks(d,r,all){
  var prior=hit.report;
  var moved=false;r.works=r.works||{};
  keys.forEach(function(k){var tw=String(((prior.works||{})[k]||{}).today||"").replace(/\n+$/,"");if(tw.trim()){r.works[k]=r.works[k]||{};r.works[k].prev=tw;moved=true}});
+ return moved;
+}
+/* 새 날짜 자동 이월(출력 인원·엔진펌프): 오늘(또는 미래 날짜)의 출력 인원(TCN·IRAQ·tcnParts)이 완전히 비어 있을 때만,
+   엔진펌프 6칸(현장내우수관로·정수처리장·Workshop·수리의뢰·기타·onlypump)이 전부 비어 있을 때만
+   d 이전 가장 최근 작성일(휴무일·명단 메타 키 건너뜀)의 값을 깊은 복사로 채운다. 하나라도 값이 있으면 절대 덮어쓰지 않는다. */
+var ENGINE_PUMP_CARRY_KEYS=["현장내우수관로","정수처리장","Workshop","수리의뢰","기타","onlypump"];
+function enginePumpHasData(w){
+ if(!w||typeof w!=="object")return false;
+ return ENGINE_PUMP_CARRY_KEYS.some(function(k){var v=w["엔진펌프_"+k];return v!=null&&String(v).trim()!==""});
+}
+function enginePumpSumOf(w){
+ var any=false,sum=0;
+ ENGINE_PUMP_KEYS.forEach(function(k){var raw=(w&&w["엔진펌프_"+k]!=null)?String(w["엔진펌프_"+k]):"";if(raw.trim()!==""){any=true;var n=parseFloat(raw.replace(/[^0-9.\-]/g,""));if(isFinite(n))sum+=n}});
+ return any?String(sum):"";
+}
+function copyStaffDeep(st){
+ var out={};
+ ["TCN","IRAQ"].forEach(function(n){
+  var a=(st&&st[n])||{},o={};
+  ["total","출근","결근","기타"].forEach(function(row){o[row]=(Array.isArray(a[row])?a[row]:[]).map(function(v){return Number(v||0)})});
+  out[n]=o;
+ });
+ var tp=(st&&st.tcnParts)||{};
+ out.tcnParts={wtp:tp.wtp==null?"":String(tp.wtp),maint:tp.maint==null?"":String(tp.maint)};
+ return out;
+}
+function autoCarryPrevExtras(d,r,all){
+ if(d<today())return false;
+ var moved=false;
+ if(!staffHasData(r.staff)){
+  var hs=findPrevReport(d,all,function(x){return staffHasData(x.staff)});
+  if(hs){r.staff=copyStaffDeep(hs.report.staff);moved=true}
+ }
+ if(!enginePumpHasData(r.water)){
+  var he=findPrevReport(d,all,function(x){return enginePumpHasData(x.water)});
+  if(he){
+   r.water=r.water||{};
+   ENGINE_PUMP_CARRY_KEYS.forEach(function(k){var v=he.report.water["엔진펌프_"+k];if(v!=null&&String(v).trim()!=="")r.water["엔진펌프_"+k]=String(v)});
+   r.water["엔진펌프_합계"]=enginePumpSumOf(r.water);
+   moved=true;
+  }
+ }
  return moved;
 }
 /* ◀ 금일→전일 복사: 현재 날짜의 금일 주요작업 전 섹션을 전일 주요작업으로 그대로 복사 */
@@ -2226,6 +2365,7 @@ function initReport(){
  $("rDate").addEventListener("change",function(){loadReport(this.value)});
  $("reportPrint").onclick=function(){reportSave();window.print()};
  if($("rosterBtn"))$("rosterBtn").onclick=rosterOpen;
+ if($("rosterReset"))$("rosterReset").onclick=rosterReset;
  if($("rosterAdd"))$("rosterAdd").onclick=function(){rosterSync();rosterEdit.push({orig:"",val:""});rosterRender();var inps=$("rosterList").querySelectorAll("input");if(inps.length)inps[inps.length-1].focus()};
  if($("rosterClose"))$("rosterClose").onclick=function(){$("rosterDlg").close()};
  if($("rosterSave"))$("rosterSave").onclick=rosterCommit;
